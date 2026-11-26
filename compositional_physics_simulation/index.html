@@ -2229,8 +2229,16 @@
             pairRow.appendChild(mc);
 
             const mLbl = document.createElement('span');
-            mLbl.className = 'text-[10px] mono-math text-zinc-600 leading-tight whitespace-nowrap mt-1';
-            mLbl.textContent = `E_θ(y, x_i, x_${nb.label})`;
+            mLbl.className = 'text-[10px] text-zinc-600 leading-tight whitespace-nowrap mt-1';
+            const subLabel = nb.label.startsWith('j') && nb.label.length > 1
+              ? `j_${nb.label.slice(1)}`
+              : nb.label;
+            const texExpr = `E_\\theta(y, x_i, x_{${subLabel}})`;
+            if (window.katex && typeof window.katex.render === 'function') {
+              window.katex.render(texExpr, mLbl, { throwOnError: false });
+            } else {
+              mLbl.textContent = `\\( ${texExpr} \\)`;
+            }
 
             itemWrap.appendChild(pairRow);
             itemWrap.appendChild(mLbl);
