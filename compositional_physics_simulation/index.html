@@ -348,41 +348,36 @@
       </main>
 
       <!-- INTERACTIVE EXPLAINER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 w-full space-y-14">
-        <!-- ===================================================================== -->
-        <!-- SECTION 1: COMPOSITIONAL POTENTIAL MINIMIZATION                       -->
-        <!-- ===================================================================== -->
-        <div id="sectionCPM" class="space-y-6">
-          <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4">
-            <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">1</span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-              Compositional Potential Minimization
-            </h2>
-          </div>
+      <div id="sectionCPM" class="w-full">
+        <!-- 1.1: COMPOSITIONAL SIMULATION TRAINING -->
+        <section id="tabPanel1b" class="w-full min-h-screen flex flex-col justify-center py-12 bg-zinc-50 border-t border-zinc-200">
+          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
+            <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4 mb-6">
+              <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">1</span>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+                Compositional Potential Minimization
+              </h2>
+            </div>
 
-          <!-- 1.1: COMPOSITIONAL SIMULATION TRAINING -->
-          <section id="tabPanel1b">
-
-          <div class="bg-white text-zinc-900 rounded-2xl p-5 border border-zinc-200 shadow-sm flex flex-col justify-between">
             <div class="mb-3">
-              <h3 class="text-base font-bold text-zinc-900">Compositional Energy Training</h3>
+              <h3 class="text-base font-bold text-zinc-900">1.1 Compositional Energy Training</h3>
               <p class="text-xs text-zinc-600 mt-1">
                 Individual pairwise potentials <span class="font-semibold text-zinc-800">\( E_\theta(y, x_i, x_j) \)</span> sum into <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span>. Training is done so that <span class="font-semibold text-zinc-900">\( y_i \)</span> is assigned the minimum of the energy function.
               </p>
             </div>
 
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-4 my-2 py-2 lg:mb-10">
+            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4 lg:mb-10">
               <!-- Initial Setting (t = 0) -->
               <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-zinc-50 shadow-inner">
-                  <canvas id="canvasS1bInitial" width="176" height="176" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-zinc-50 shadow-inner">
+                  <canvas id="canvasS1bInitial" width="236" height="236" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
                 </div>
                 <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
               </div>
 
               <!-- Left Curly Brace: Decomposing Initial Setting into Pairwise Potentials -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the initial setting">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -390,22 +385,22 @@
 
               <!-- Stacked Pairwise Particles + Potentials Being Summed -->
               <div class="flex flex-col items-center gap-1.5 shrink-0">
-                <div class="flex flex-col items-center max-w-[168px] text-center">
+                <div class="flex flex-col items-center max-w-[220px] text-center">
                   <div class="flex items-center gap-1.5">
-                    <canvas id="canvasS1bSumPair1" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
+                    <canvas id="canvasS1bSumPair1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
                     <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasS1bSumMini1" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
+                    <canvas id="canvasS1bSumMini1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
                   </div>
                   <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_1}) \)</span>
                   <div id="s1bPair1StatusTitle" class="text-[10px] font-semibold text-red-700 mt-0.5 leading-tight">Self-Discovered Potential Well</div>
                   <p id="s1bPair1StatusDesc" class="text-[9.5px] text-zinc-500 leading-snug mt-0.5"></p>
                 </div>
                 <span class="text-sm mono-math font-extrabold text-red-600 leading-none">+</span>
-                <div class="flex flex-col items-center max-w-[168px] text-center">
+                <div class="flex flex-col items-center max-w-[220px] text-center">
                   <div class="flex items-center gap-1.5">
-                    <canvas id="canvasS1bSumPair2" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
+                    <canvas id="canvasS1bSumPair2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
                     <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasS1bSumMini2" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
+                    <canvas id="canvasS1bSumMini2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
                   </div>
                   <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_2}) \)</span>
                   <div id="s1bPair2StatusTitle" class="text-[10px] font-semibold text-red-700 mt-0.5 leading-tight">Self-Discovered Potential Well</div>
@@ -415,7 +410,7 @@
 
               <!-- Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition: E_θ(y, x_i, x_j₁) + E_θ(y, x_i, x_j₂) = Σ_j E_θ(y)">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                   <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -428,14 +423,14 @@
                   <!-- Composed Landscape + Colorbar -->
                   <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
                     <div class="flex flex-col items-center shrink-0">
-                      <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                        <canvas id="canvasS1bTotal" width="176" height="176" class="w-full h-full"></canvas>
+                      <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
+                        <canvas id="canvasS1bTotal" width="236" height="236" class="w-full h-full"></canvas>
                       </div>
                       <span class="text-xs text-red-700 mt-1.5 font-semibold text-center">Composed \( \sum_j E_\theta(y) \)</span>
                     </div>
 
                     <!-- Viridis Colorbar -->
-                    <div class="flex flex-col items-center h-[144px] sm:h-[176px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
+                    <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
                       <span>High</span>
                       <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
                       <span>Low</span>
@@ -444,8 +439,8 @@
 
                   <!-- Rollout Preview -->
                   <div class="flex flex-col items-center shrink-0">
-                    <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                      <canvas id="canvasS1bMotion" width="176" height="176" class="w-full h-full"></canvas>
+                    <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                      <canvas id="canvasS1bMotion" width="236" height="236" class="w-full h-full"></canvas>
                     </div>
                     <span class="text-xs text-zinc-700 mt-1.5 font-semibold text-center">Ground Truth Data</span>
                   </div>
@@ -488,28 +483,27 @@
 
         <!-- ===================================================================== -->
         <!-- 1.2: INFERENCE WITH GRADIENT DESCENT -->
-        <section id="tabPanelInference">
-
-          <div class="bg-white text-zinc-900 rounded-2xl p-5 border border-zinc-200 shadow-sm flex flex-col justify-between">
+        <section id="tabPanelInference" class="w-full min-h-screen flex flex-col justify-center py-12 bg-white border-t border-zinc-200">
+          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
             <div class="mb-3">
-              <h3 class="text-base font-bold text-zinc-900">Global Energy Minimization</h3>
+              <h3 class="text-base font-bold text-zinc-900">1.2 Global Energy Minimization</h3>
               <p class="text-xs text-zinc-600 mt-1">
                 Starting from a noisy initialization <span class="font-semibold text-red-700">\( y_i^{(0)} \)</span>, iterative gradient descent traverses the summed potential <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span> to converge on the predicted next state <span class="font-semibold text-zinc-900">\( \hat{y}_i \)</span>.
               </p>
             </div>
 
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-4 my-2 py-2">
+            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4">
               <!-- Initial Setting (t = 0) -->
               <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasInfInitial" width="176" height="176" class="w-full h-full"></canvas>
+                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                  <canvas id="canvasInfInitial" width="236" height="236" class="w-full h-full"></canvas>
                 </div>
                 <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
               </div>
 
               <!-- Left Curly Brace: Decomposing Initial Setting into Pairwise Potentials -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the initial setting">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -519,18 +513,18 @@
               <div class="flex flex-col items-center gap-1.5 shrink-0">
                 <div class="flex flex-col items-center">
                   <div class="flex items-center gap-1.5">
-                    <canvas id="canvasInfSumPair1" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
+                    <canvas id="canvasInfSumPair1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
                     <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasInfSumMini1" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
+                    <canvas id="canvasInfSumMini1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
                   </div>
                   <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_1}) \)</span>
                 </div>
                 <span class="text-sm mono-math font-extrabold text-red-600 leading-none">+</span>
                 <div class="flex flex-col items-center">
                   <div class="flex items-center gap-1.5">
-                    <canvas id="canvasInfSumPair2" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
+                    <canvas id="canvasInfSumPair2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
                     <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasInfSumMini2" width="70" height="70" class="w-[70px] h-[70px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
+                    <canvas id="canvasInfSumMini2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
                   </div>
                   <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_2}) \)</span>
                 </div>
@@ -538,7 +532,7 @@
 
               <!-- Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition: E_θ(y, x_i, x_j₁) + E_θ(y, x_i, x_j₂) = Σ_j E_θ(y)">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                   <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -548,14 +542,14 @@
               <!-- Composed Landscape GD + Colorbar -->
               <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
                 <div class="flex flex-col items-center shrink-0">
-                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                    <canvas id="canvasInfTotal" width="176" height="176" class="w-full h-full"></canvas>
+                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
+                    <canvas id="canvasInfTotal" width="236" height="236" class="w-full h-full"></canvas>
                   </div>
                   <span class="text-xs text-red-700 mt-1.5 font-semibold text-center">GD on \( \sum_j E_\theta(y) \)</span>
                 </div>
 
                 <!-- Viridis Colorbar -->
-                <div class="flex flex-col items-center h-[144px] sm:h-[176px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
+                <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
                   <span>High</span>
                   <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
                   <span>Low</span>
@@ -564,8 +558,8 @@
 
               <!-- Rollout Preview -->
               <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasInfMotion" width="176" height="176" class="w-full h-full"></canvas>
+                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                  <canvas id="canvasInfMotion" width="236" height="236" class="w-full h-full"></canvas>
                 </div>
                 <span class="text-xs text-zinc-700 mt-1.5 font-semibold text-center">Predicted Motion</span>
               </div>
@@ -584,44 +578,42 @@
 
         <!-- ===================================================================== -->
         <!-- 1.3: GENERALIZATION BY COMPOSITIONAL ENERGY MINIMIZATION -->
-        <section id="tabPanel2">
-
-          <!-- Unified Sandbox Card (Matching Section 2 Layout) -->
-          <div class="bg-white text-zinc-900 rounded-2xl p-5 border border-zinc-200 shadow-sm flex flex-col justify-between min-h-[460px]">
+        <section id="tabPanel2" class="w-full min-h-screen flex flex-col justify-center py-12 bg-zinc-100/80 border-t border-zinc-200">
+          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h3 class="text-base font-bold text-zinc-900">Zero-Shot Compositional Energy Minimization</h3>
+                <h3 class="text-base font-bold text-zinc-900">1.3 Zero-Shot Compositional Energy Minimization</h3>
                 <p class="text-xs text-zinc-600 mt-1">
                   Starting from a noisy initialization <span class="font-semibold text-red-700">\( y_i^{(0)} \)</span>, iterative gradient descent minimizes the larger composition of learned pairwise potentials <span class="font-semibold text-red-700">\( \sum_j E_\theta(y, x_i, x_j) \)</span>, enabling zero-shot generalization to more interacting particles without retraining.
                 </p>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-4 my-2 py-2">
+            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4">
               <!-- Left: Interactive Physical Scene (t = 0) -->
               <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasSandboxScene" width="176" height="176" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                  <canvas id="canvasSandboxScene" width="236" height="236" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
                 </div>
                 <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
               </div>
 
               <!-- Left Curly Brace: Decomposing Interactive Scene into Pairwise Potentials -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the interactive scene">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
 
               <!-- Dynamically Stacked Pairwise Mini-Landscapes (All active neighbors shown) -->
-              <div id="sandboxMiniSumStack" class="flex flex-col items-center gap-1.5 shrink-0 max-h-[440px] overflow-y-auto px-1">
+              <div id="sandboxMiniSumStack" class="flex flex-col items-center gap-1.5 shrink-0 px-1">
                 <!-- Populated by renderSandbox() -->
               </div>
 
               <!-- Right Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
               <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition of all pairwise landscapes into Σ_j E_θ(y)">
-                <svg width="36" height="176" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
                   <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                   <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
                   <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -631,14 +623,14 @@
               <!-- Composed Landscape GD + Colorbar -->
               <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
                 <div class="flex flex-col items-center shrink-0">
-                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                    <canvas id="canvasSandboxTotal" width="176" height="176" class="w-full h-full"></canvas>
+                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
+                    <canvas id="canvasSandboxTotal" width="236" height="236" class="w-full h-full"></canvas>
                   </div>
                   <span class="text-xs font-semibold text-red-700 mt-1.5 text-center">GD on \( \sum_j E_\theta(y) \)</span>
                 </div>
 
                 <!-- Viridis Colorbar -->
-                <div class="flex flex-col items-center h-[144px] sm:h-[176px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
+                <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
                   <span>High</span>
                   <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
                   <span>Low</span>
@@ -647,8 +639,8 @@
 
               <!-- Animated Rollout Preview -->
               <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasSandboxMotion" width="176" height="176" class="w-full h-full"></canvas>
+                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                  <canvas id="canvasSandboxMotion" width="236" height="236" class="w-full h-full"></canvas>
                 </div>
                 <span class="text-xs font-semibold text-zinc-700 mt-1.5 text-center">Predicted Motion</span>
               </div>
@@ -673,9 +665,6 @@
             </div>
           </div>
         </section>
-
-        <!-- ===================================================================== -->
-        </div>
       </div>
 
       <!-- ===================================================================== -->
@@ -869,120 +858,96 @@
               </div>
 
               <div class="max-w-4xl mx-auto w-full">
-                <div class="overflow-x-auto pb-1">
-                  <div class="min-w-[640px] space-y-2">
-                    <!-- Regime Super-Headers -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-end">
-                      <div></div>
-                      <div class="grid grid-cols-3 gap-3 text-center">
-                        <div class="text-[11px] font-bold text-zinc-800 border-b border-zinc-200 pb-1">960 Particles (ID)</div>
-                        <div class="text-[11px] font-bold text-zinc-800 border-b border-zinc-200 pb-1">1,500 Particles (OOD)</div>
-                        <div class="text-[11px] font-bold text-zinc-800 border-b border-zinc-200 pb-1">2,160 Particles (OOD)</div>
+                <div class="max-w-3xl mx-auto space-y-3">
+                  <!-- Column Headers -->
+                  <div class="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-2.5 items-end">
+                    <div></div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+                      <div>
+                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border text-zinc-700 bg-zinc-100 border-zinc-200">
+                          960 Particles (ID)
+                        </span>
+                      </div>
+                      <div>
+                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border text-red-700 bg-red-50 border-red-200">
+                          1,500 Particles (OOD)
+                        </span>
+                      </div>
+                      <div>
+                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border text-red-700 bg-red-50 border-red-200">
+                          2,160 Particles (OOD)
+                        </span>
                       </div>
                     </div>
+                  </div>
 
-                    <!-- Timestep Sub-Headers -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-center">
-                      <div></div>
-                      <div class="grid grid-cols-3 gap-3 text-center text-[10px] font-semibold text-zinc-500">
-                        <div class="grid grid-cols-3 gap-1"><span>\(\tau{=}20\)</span><span>\(\tau{=}100\)</span><span>\(\tau{=}150\)</span></div>
-                        <div class="grid grid-cols-3 gap-1"><span>\(\tau{=}20\)</span><span>\(\tau{=}100\)</span><span>\(\tau{=}150\)</span></div>
-                        <div class="grid grid-cols-3 gap-1"><span>\(\tau{=}20\)</span><span>\(\tau{=}100\)</span><span>\(\tau{=}150\)</span></div>
+                  <!-- Row 1: Ground Truth -->
+                  <div class="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-2.5 items-center">
+                    <div class="text-xs font-bold text-zinc-800 text-right pr-1 leading-tight">Ground<br class="sm:hidden" /> Truth</div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/id_gt.gif?v=2" alt="BoxBath 960 Particles Ground Truth" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood10_gt.gif?v=2" alt="BoxBath 1500 Particles Ground Truth" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood12_gt.gif?v=2" alt="BoxBath 2160 Particles Ground Truth" class="w-full h-auto block object-contain" />
                       </div>
                     </div>
+                  </div>
 
-                    <!-- Ground Truth Row -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-center">
-                      <div class="text-[11px] font-bold text-zinc-800 text-right pr-1 leading-tight">Ground<br />Truth</div>
-                      <div class="grid grid-cols-3 gap-3">
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gt/8x8/crop_gt_0_20.png" alt="GT 960 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/8x8/crop_gt_0_100.png" alt="GT 960 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/8x8/crop_gt_0_149.png" alt="GT 960 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gt/10x10/crop_gt_0_20.png" alt="GT 1500 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/10x10/crop_gt_0_100.png" alt="GT 1500 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/10x10/crop_gt_0_149.png" alt="GT 1500 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gt/12x12/crop_gt_0_20.png" alt="GT 2160 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/12x12/crop_gt_0_100.png" alt="GT 2160 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gt/12x12/crop_gt_0_149.png" alt="GT 2160 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
+                  <!-- Row 2: DPI -->
+                  <div class="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-2.5 items-center">
+                    <div class="text-xs font-semibold text-zinc-600 text-right pr-1">DPI</div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/id_dpi.gif?v=2" alt="BoxBath 960 Particles DPI" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood10_dpi.gif?v=2" alt="BoxBath 1500 Particles DPI" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood12_dpi.gif?v=2" alt="BoxBath 2160 Particles DPI" class="w-full h-auto block object-contain" />
                       </div>
                     </div>
+                  </div>
 
-                    <!-- DPI Row -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-center">
-                      <div class="text-[11px] font-bold text-zinc-600 text-right pr-1">DPI</div>
-                      <div class="grid grid-cols-3 gap-3">
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/dpi/8x8/crop_pred_0_20.png" alt="DPI 960 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/8x8/crop_pred_0_100.png" alt="DPI 960 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/8x8/crop_pred_0_149.png" alt="DPI 960 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/dpi/10x10/crop_pred_0_20.png" alt="DPI 1500 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/10x10/crop_pred_0_100.png" alt="DPI 1500 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/10x10/crop_pred_0_149.png" alt="DPI 1500 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/dpi/12x12/crop_pred_0_20.png" alt="DPI 2160 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/12x12/crop_pred_0_100.png" alt="DPI 2160 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/dpi/12x12/crop_pred_0_149.png" alt="DPI 2160 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
+                  <!-- Row 3: GNS -->
+                  <div class="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-2.5 items-center">
+                    <div class="text-xs font-semibold text-zinc-600 text-right pr-1">GNS</div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/id_gns.gif?v=2" alt="BoxBath 960 Particles GNS" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood10_gns.gif?v=2" alt="BoxBath 1500 Particles GNS" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood12_gns.gif?v=2" alt="BoxBath 2160 Particles GNS" class="w-full h-auto block object-contain" />
                       </div>
                     </div>
+                  </div>
 
-                    <!-- GNS Row -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-center">
-                      <div class="text-[11px] font-bold text-zinc-600 text-right pr-1">GNS</div>
-                      <div class="grid grid-cols-3 gap-3">
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gns/8x8/crop_pred_0_20.png" alt="GNS 960 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/8x8/crop_pred_0_100.png" alt="GNS 960 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/8x8/crop_pred_0_149.png" alt="GNS 960 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gns/10x10/crop_pred_0_20.png" alt="GNS 1500 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/10x10/crop_pred_0_100.png" alt="GNS 1500 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/10x10/crop_pred_0_149.png" alt="GNS 1500 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/gns/12x12/crop_pred_0_20.png" alt="GNS 2160 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/12x12/crop_pred_0_100.png" alt="GNS 2160 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/gns/12x12/crop_pred_0_149.png" alt="GNS 2160 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
+                  <!-- Row 4: CPM (Ours) -->
+                  <div class="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr] gap-2.5 items-center">
+                    <div class="text-xs font-bold text-red-600 text-right pr-1 leading-tight">CPM<br class="sm:hidden" /> (Ours)</div>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/id_cpm.gif?v=2" alt="BoxBath 960 Particles CPM" class="w-full h-auto block object-contain" />
                       </div>
-                    </div>
-
-                    <!-- CPM (Ours) Row -->
-                    <div class="grid grid-cols-[64px_1fr] gap-2 items-center">
-                      <div class="text-[11px] font-bold text-red-600 text-right pr-1 leading-tight">CPM<br />(Ours)</div>
-                      <div class="grid grid-cols-3 gap-3">
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/ebm/8x8/crop_pred_0_20.png" alt="CPM 960 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/8x8/crop_pred_0_100.png" alt="CPM 960 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/8x8/crop_pred_0_149.png" alt="CPM 960 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/ebm/10x10/crop_pred_0_20.png" alt="CPM 1500 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/10x10/crop_pred_0_100.png" alt="CPM 1500 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/10x10/crop_pred_0_149.png" alt="CPM 1500 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
-                        <div class="grid grid-cols-3 gap-1">
-                          <img src="assets/results/particles/ebm/12x12/crop_pred_0_20.png" alt="CPM 2160 t=20" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/12x12/crop_pred_0_100.png" alt="CPM 2160 t=100" class="w-full h-auto rounded border border-zinc-200 block" />
-                          <img src="assets/results/particles/ebm/12x12/crop_pred_0_149.png" alt="CPM 2160 t=150" class="w-full h-auto rounded border border-zinc-200 block" />
-                        </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood10_cpm.gif?v=2" alt="BoxBath 1500 Particles CPM" class="w-full h-auto block object-contain" />
+                      </div>
+                      <div class="rounded-lg overflow-hidden border border-zinc-200 bg-white">
+                        <img data-sync-gif src="assets/results/particles/gifs/ood12_cpm.gif?v=2" alt="BoxBath 2160 Particles CPM" class="w-full h-auto block object-contain" />
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <p class="mt-4 pt-3 border-t border-zinc-100 text-[11px] leading-relaxed text-zinc-600 text-justify">
-                  <span class="font-bold text-zinc-900">Figure 7. Qualitative Results of Particle Simulation.</span> Comparison of our method with established physics simulators in the BoxBath setting at timesteps \(\tau = 20\), \(\tau = 100\), and \(\tau = 150\), across in-distribution (960 particles) and out-of-distribution (1,500 and 2,160 particles) settings. CPM maintains physically consistent particle dynamics across settings, generalizing zero-shot to particle counts beyond those seen during training.
+                  <span class="font-bold text-zinc-900">Figure 7. Qualitative Results of Particle Simulation.</span> Animated 150-step rollout comparison of CPM against DPI and GNS in the BoxBath setting across in-distribution (960 particles) and out-of-distribution (1,500 and 2,160 particles) settings. CPM maintains physically consistent particle dynamics across settings, generalizing zero-shot to particle counts beyond those seen during training.
                 </p>
               </div>
             </div>
@@ -1010,70 +975,67 @@
       </div>
 
         <!-- ===================================================================== -->
-        <!-- SECTION 3 & 4: RELATED WORK & BIBTEX                                  -->
+        <!-- SECTION 3: RELATED WORK & BIBTEX (FULL WIDTH & FULL HEIGHT)           -->
         <!-- ===================================================================== -->
-        <div class="w-full border-t border-zinc-200 py-12">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full space-y-14">
+        <div class="w-full min-h-screen flex flex-col justify-center border-t border-zinc-200 py-12">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full space-y-12">
+            <!-- Section 3: Related Work -->
+            <section id="related-work" class="space-y-5">
+              <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4">
+                <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">3</span>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+                  Related Work
+                </h2>
+              </div>
 
-          <!-- Section 3: Related Work -->
-          <section id="related-work" class="space-y-6">
-            <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4">
-              <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">3</span>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-                Related Work
-              </h2>
-            </div>
-
-            <div class="max-w-4xl mx-auto w-full space-y-4">
               <p class="text-xs sm:text-sm text-zinc-600">
                 Check out a list of our related papers on compositional generation and energy-based models. A full list can be found
-                <a href="https://energy-based-model.github.io/Energy-based-Model-MIT/" target="_blank" rel="noopener noreferrer" class="text-red-600 font-semibold hover:underline">here</a>.
+                <a href="https://energy-based-model.github.io/" target="_blank" rel="noopener noreferrer" class="text-red-600 font-semibold hover:underline">here</a>.
               </p>
 
-              <!-- Related Paper 1 -->
-              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 items-center">
-                <div class="w-full sm:w-44 shrink-0 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-50">
-                  <img src="https://raw.githubusercontent.com/alexOarga/compositional_reasoning/main/assets/comp_reasoning.gif" alt="Generalizable Reasoning through Compositional Energy Minimization" class="w-full h-auto block" />
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Related Paper 1 -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 items-center">
+                  <div class="w-full sm:w-44 shrink-0 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-50">
+                    <img src="https://raw.githubusercontent.com/alexOarga/compositional_reasoning/main/assets/comp_reasoning.gif" alt="Generalizable Reasoning through Compositional Energy Minimization" class="w-full h-auto block" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <a href="https://alexoarga.github.io/compositional_reasoning/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-bold text-zinc-900 hover:text-red-600 transition-colors leading-snug inline-block">
+                      Generalizable Reasoning through Compositional Energy Minimization
+                    </a>
+                    <p class="text-xs sm:text-[13px] text-zinc-600 leading-relaxed">
+                      A compositional energy-based approach that combines subproblem energy landscapes to generalize to larger and more complex reasoning problems, using Parallel Energy Minimization (PEM) to improve sample quality.
+                    </p>
+                  </div>
                 </div>
-                <div class="space-y-1.5">
-                  <a href="https://alexoarga.github.io/compositional_reasoning/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-bold text-zinc-900 hover:text-red-600 transition-colors leading-snug inline-block">
-                    Generalizable Reasoning through Compositional Energy Minimization
-                  </a>
-                  <p class="text-xs sm:text-[13px] text-zinc-600 leading-relaxed">
-                    A compositional energy-based approach that combines subproblem energy landscapes to generalize to larger and more complex reasoning problems, using Parallel Energy Minimization (PEM) to improve sample quality.
-                  </p>
+
+                <!-- Related Paper 2 -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 items-center">
+                  <div class="w-full sm:w-44 shrink-0 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-50">
+                    <video class="w-full h-auto block" playsinline autoplay loop preload="metadata" muted>
+                      <source src="../compositional_reasoning/mp4/recyle.mp4" type="video/mp4" />
+                    </video>
+                  </div>
+                  <div class="space-y-1.5">
+                    <a href="https://energy-based-model.github.io/reduce-reuse-recycle/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-bold text-zinc-900 hover:text-red-600 transition-colors leading-snug inline-block">
+                      Reduce, Reuse, Recycle: Compositional Generation with Energy-Based Diffusion Models and MCMC
+                    </a>
+                    <p class="text-xs sm:text-[13px] text-zinc-600 leading-relaxed">
+                      We propose new samplers inspired by MCMC to enable successful compositional generation, along with an energy-based parameterization of diffusion models supporting new compositional operators and Metropolis-corrected samplers.
+                    </p>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              <!-- Related Paper 2 -->
-              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 items-center">
-                <div class="w-full sm:w-44 shrink-0 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-50">
-                  <video class="w-full h-auto block" playsinline autoplay loop preload="metadata" muted>
-                    <source src="../compositional_reasoning/mp4/recyle.mp4" type="video/mp4" />
-                  </video>
-                </div>
-                <div class="space-y-1.5">
-                  <a href="https://energy-based-model.github.io/reduce-reuse-recycle/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-bold text-zinc-900 hover:text-red-600 transition-colors leading-snug inline-block">
-                    Reduce, Reuse, Recycle: Compositional Generation with Energy-Based Diffusion Models and MCMC
-                  </a>
-                  <p class="text-xs sm:text-[13px] text-zinc-600 leading-relaxed">
-                    We propose new samplers inspired by MCMC to enable successful compositional generation, along with an energy-based parameterization of diffusion models supporting new compositional operators and Metropolis-corrected samplers.
-                  </p>
-                </div>
+            <!-- Section 4: BibTeX -->
+            <section id="bibtex" class="space-y-5">
+              <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4">
+                <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">4</span>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+                  BibTeX
+                </h2>
               </div>
-            </div>
-          </section>
-
-          <!-- Section 4: BibTeX -->
-          <section id="bibtex" class="space-y-6">
-            <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4">
-              <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">4</span>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-                BibTeX
-              </h2>
-            </div>
-
-            <div class="max-w-4xl mx-auto w-full">
               <div class="relative bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 shadow-sm">
                 <pre id="citation-text" class="mono-math text-xs sm:text-[13px] leading-relaxed text-zinc-800 overflow-x-auto pr-10">@inproceedings{oarga2026generalizable,
   title={Generalizable Physics Simulation through Compositional Energy Minimization},
@@ -1092,10 +1054,9 @@
                   <span id="copyCitationLabel">Copy</span>
                 </button>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
-      </div>
     </div>
 
     <script>
@@ -1397,21 +1358,25 @@
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(tx, ty, 6.5, 0, Math.PI * 2);
+          ctx.arc(tx, ty, 6.5 * (W / 176), 0, Math.PI * 2);
           ctx.stroke();
           ctx.strokeStyle = '#dc2626';
           ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.arc(tx, ty, 6.5, 0, Math.PI * 2);
+          ctx.arc(tx, ty, 6.5 * (W / 176), 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
+        let lastDrawnGDPoint = null;
         if (options.drawGDPath) {
           const gradFn = options.gradEvalFn || evalFn;
           let pts = options.gdPoints || computeGDPathPoints(gradFn, options);
           if (options.gdDrawLimit !== undefined) {
             pts = pts.slice(0, Math.max(1, Math.min(pts.length, options.gdDrawLimit)));
+          }
+          if (pts.length > 0) {
+            lastDrawnGDPoint = pts[pts.length - 1];
           }
 
           ctx.save();
@@ -1439,7 +1404,7 @@
               const sy1 = (pts[k][1] * 0.5 + 0.5) * H;
               if (Math.hypot(sx2 - sx1, sy2 - sy1) > 2) {
                 const angle = Math.atan2(sy2 - sy1, sx2 - sx1);
-                const headLen = 7.5;
+                const headLen = 9.5;
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.moveTo(sx2, sy2);
@@ -1459,26 +1424,86 @@
               ctx.beginPath();
               if (idx === 0) {
                 ctx.fillStyle = '#ffffff';
-                ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+                ctx.arc(sx, sy, 4 * (W / 176), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#18181b';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
               } else if (idx === pts.length - 1) {
                 ctx.fillStyle = '#dc2626';
-                ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+                ctx.arc(sx, sy, 4.5 * (W / 176), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 1.4;
                 ctx.stroke();
               } else {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+                ctx.arc(sx, sy, 2 * (W / 176), 0, Math.PI * 2);
                 ctx.fill();
               }
             });
           }
           ctx.restore();
+        }
+
+        if (options.overlayParticles) {
+          const { target, targetLabel = 'i', neighbors = [], drawLineToGD = false } = options.overlayParticles;
+          const toPx = (nx, ny) => [(nx * 0.42 + 0.5) * W, (ny * 0.42 + 0.5) * H];
+
+          if (target) {
+            const [tPx, tPy] = toPx(target.x, target.y);
+            neighbors.forEach((nb) => {
+              const [nPx, nPy] = toPx(nb.x, nb.y);
+              drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 11, 'rgba(255, 255, 255, 0.75)', 1.9, 8.5);
+            });
+
+            if (drawLineToGD && lastDrawnGDPoint) {
+              const gx = (lastDrawnGDPoint[0] * 0.5 + 0.5) * W;
+              const gy = (lastDrawnGDPoint[1] * 0.5 + 0.5) * H;
+              ctx.save();
+              ctx.setLineDash([4, 3]);
+              drawArrowStopped(ctx, tPx, tPy, gx, gy, 4.5 * (W / 176), 'rgba(255, 255, 255, 0.92)', 2.0, 8.5);
+              ctx.restore();
+            }
+          }
+
+          neighbors.forEach((nb) => {
+            const [nPx, nPy] = toPx(nb.x, nb.y);
+            ctx.save();
+            ctx.fillStyle = '#52525b';
+            ctx.beginPath();
+            ctx.arc(nPx, nPy, 8 * (W / 176), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            if (nb.label) {
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `bold ${(8 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(nb.label, nPx, nPy);
+            }
+            ctx.restore();
+          });
+
+          if (target) {
+            const [tPx, tPy] = toPx(target.x, target.y);
+            ctx.save();
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(tPx, tPy, 8.5 * (W / 176), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${(9 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(targetLabel, tPx, tPy);
+            ctx.restore();
+          }
         }
       }
 
@@ -1522,12 +1547,12 @@
 
         neighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
-          drawArrowStopped(ctx, nPx, nPy, curX, curY, 11.5, 'rgba(113, 113, 122, 0.5)', 1.3, 5.5);
+          drawArrowStopped(ctx, nPx, nPy, curX, curY, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
         });
 
         ctx.save();
         ctx.setLineDash([4, 3]);
-        drawArrowStopped(ctx, startX, startY, endX, endY, 6.5, '#991b1b', 2.2, 7);
+        drawArrowStopped(ctx, startX, startY, endX, endY, 6.5, '#991b1b', 2.6, 9.5);
         ctx.restore();
 
         ctx.save();
@@ -1535,14 +1560,14 @@
         ctx.setLineDash([2.5, 2.5]);
         ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(startX, startY, 10, 0, Math.PI * 2);
+        ctx.arc(startX, startY, 10 * (W / 176), 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
         ctx.save();
         ctx.fillStyle = '#991b1b';
         ctx.beginPath();
-        ctx.arc(endX, endY, 5, 0, Math.PI * 2);
+        ctx.arc(endX, endY, 5 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = '#ffffff';
@@ -1554,14 +1579,14 @@
           ctx.save();
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
-          ctx.arc(nPx, nPy, 9, 0, Math.PI * 2);
+          ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
           ctx.fill();
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
           if (nb.label) {
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 8.5px Inter, sans-serif';
+            ctx.font = `bold ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(nb.label, nPx, nPy);
@@ -1577,7 +1602,7 @@
           ctx.save();
           ctx.fillStyle = `rgba(220, 38, 38, ${0.32 * (1 - d / (trailDots + 1))})`;
           ctx.beginPath();
-          ctx.arc(bx, by, 4.5 * (1 - d * 0.1), 0, Math.PI * 2);
+          ctx.arc(bx, by, 4.5 * (W / 176) * (1 - d * 0.1), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -1585,20 +1610,20 @@
         ctx.save();
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(curX, curY, 10, 0, Math.PI * 2);
+        ctx.arc(curX, curY, 10 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.font = `bold ${(9.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(labelTarget, curX, curY);
         ctx.restore();
 
         ctx.save();
-        ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.font = `600 ${(9 * (W / 176)).toFixed(1)}px JetBrains Mono, monospace`;
         ctx.fillStyle = '#52525b';
         ctx.fillText(`τ = ${t.toFixed(2)}`, 7, 13);
         ctx.restore();
@@ -1693,7 +1718,7 @@
 
         neighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
-          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 11.5, 'rgba(113, 113, 122, 0.5)', 1.3, 5.5);
+          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
         });
 
         const clampedNextX = Math.max(-0.82, Math.min(0.82, nextOffset.x * 1.15));
@@ -1701,19 +1726,19 @@
         const [nextPx, nextPy] = toPx(clampedNextX, clampedNextY);
         ctx.save();
         ctx.setLineDash([4, 3]);
-        drawArrowStopped(ctx, tPx, tPy, nextPx, nextPy, 6.5, '#991b1b', 2.2, 7);
+        drawArrowStopped(ctx, tPx, tPy, nextPx, nextPy, 6.5, '#991b1b', 2.6, 9.5);
         ctx.restore();
 
         ctx.save();
         ctx.fillStyle = '#991b1b';
         ctx.beginPath();
-        ctx.arc(nextPx, nextPy, 5, 0, Math.PI * 2);
+        ctx.arc(nextPx, nextPy, 5 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.font = `bold ${(9 * (W / 176)).toFixed(1)}px JetBrains Mono, monospace`;
         ctx.fillStyle = '#991b1b';
         if (nextLabel === 'Ground Truth Motion') {
           ctx.textAlign = 'center';
@@ -1737,13 +1762,13 @@
         ctx.save();
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(tPx, tPy, 10, 0, Math.PI * 2);
+        ctx.arc(tPx, tPy, 10 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.font = `bold ${(9.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(targetLabel, tPx, tPy);
@@ -1754,21 +1779,21 @@
           ctx.save();
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
-          ctx.arc(nPx, nPy, 9, 0, Math.PI * 2);
+          ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
           ctx.fill();
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
           if (nb.label) {
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 8.5px Inter, sans-serif';
+            ctx.font = `bold ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(nb.label, nPx, nPy);
           }
           if (showDragHint && idx === 0) {
             ctx.fillStyle = '#71717a';
-            ctx.font = '600 8.5px Inter, sans-serif';
+            ctx.font = `600 ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const hintY = nPy > H - 24 ? nPy - 20 : nPy + 12;
@@ -1868,15 +1893,7 @@
       function renderSection1b(trueNext, noisySumFn) {
         const s1bInitialCanvas = document.getElementById('canvasS1bInitial');
         if (s1bInitialCanvas) {
-          renderStaticStateDiagram(
-            s1bInitialCanvas,
-            mode1Target,
-            mode1Neighbors,
-            trueNext,
-            'i',
-            'Ground Truth Motion',
-            true
-          );
+          renderInitialSettingCanvas(s1bInitialCanvas, mode1Target, mode1Neighbors, 'i', true);
         }
 
         const s1bTotalCanvas = document.getElementById('canvasS1bTotal');
@@ -1911,7 +1928,7 @@
         }
       }
 
-      function renderInitialSettingCanvas(canvas, target, neighbors, targetLabel = 'i') {
+      function renderInitialSettingCanvas(canvas, target, neighbors, targetLabel = 'i', showDragHint = false) {
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const W = canvas.width;
@@ -1933,19 +1950,19 @@
 
         neighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
-          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 11.5, 'rgba(113, 113, 122, 0.5)', 1.4, 5.5);
+          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
         });
 
         ctx.save();
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(tPx, tPy, 10, 0, Math.PI * 2);
+        ctx.arc(tPx, tPy, 10 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.font = `bold ${(9.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(targetLabel, tPx, tPy);
@@ -1956,17 +1973,26 @@
           ctx.save();
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
-          ctx.arc(nPx, nPy, 9, 0, Math.PI * 2);
+          ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
           ctx.fill();
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
           if (nb.label) {
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 8.5px Inter, sans-serif';
+            ctx.font = `bold ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(nb.label, nPx, nPy);
+          }
+          if (showDragHint && idx === 0) {
+            ctx.fillStyle = '#71717a';
+            ctx.font = `600 ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const hintY = nPy > H - 24 ? nPy - 20 : nPy + 12;
+            const hintX = Math.max(22, Math.min(W - 22, nPx));
+            ctx.fillText('Drag me!', hintX, hintY);
           }
           ctx.restore();
         });
@@ -2137,20 +2163,20 @@
         // Interaction arrows
         sandboxNeighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
-          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 11.5, 'rgba(113, 113, 122, 0.5)', 1.4, 5.5);
+          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
         });
 
         // Target ball p1
         ctx.save();
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(tPx, tPy, 10, 0, Math.PI * 2);
+        ctx.arc(tPx, tPy, 10 * (W / 176), 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.font = `bold ${(9.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('i', tPx, tPy);
@@ -2162,20 +2188,20 @@
           ctx.save();
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
-          ctx.arc(nPx, nPy, 9, 0, Math.PI * 2);
+          ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
           ctx.fill();
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8.5px Inter, sans-serif';
+          ctx.font = `bold ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(nb.label, nPx, nPy);
           if (idx === 0) {
             ctx.fillStyle = '#71717a';
-            ctx.font = '600 8.5px Inter, sans-serif';
+            ctx.font = `600 ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const hintY = nPy > H - 24 ? nPy - 20 : nPy + 12;
@@ -2189,7 +2215,7 @@
         const miniStackEl = document.getElementById('sandboxMiniSumStack');
         if (miniStackEl) {
           miniStackEl.innerHTML = '';
-          const miniSize = 70;
+          const miniSize = 90;
 
           sandboxNeighbors.forEach((nb, idx) => {
             if (idx > 0) {
@@ -2208,9 +2234,7 @@
             const pc = document.createElement('canvas');
             pc.width = miniSize;
             pc.height = miniSize;
-            pc.style.width = `${miniSize}px`;
-            pc.style.height = `${miniSize}px`;
-            pc.className = 'rounded-xl border border-zinc-300 bg-white shadow-sm shrink-0';
+            pc.className = 'w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[88px] xl:h-[88px] rounded-xl border border-zinc-300 bg-white shadow-sm shrink-0';
             pc.title = `Isolated pair (i, ${nb.label})`;
 
             const arrowEl = document.createElement('span');
@@ -2220,9 +2244,7 @@
             const mc = document.createElement('canvas');
             mc.width = miniSize;
             mc.height = miniSize;
-            mc.style.width = `${miniSize}px`;
-            mc.style.height = `${miniSize}px`;
-            mc.className = 'rounded-xl border border-zinc-300 shadow-sm shrink-0';
+            mc.className = 'w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[88px] xl:h-[88px] rounded-xl border border-zinc-300 shadow-sm shrink-0';
 
             pairRow.appendChild(pc);
             pairRow.appendChild(arrowEl);
@@ -2591,6 +2613,151 @@
         if (label) label.textContent = isHidden ? 'Show Experimental Results' : 'Hide Experimental Results';
         if (icon) icon.classList.toggle('rotate-180', !isHidden);
         if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+        if (!isHidden) {
+          startParticleGifSync();
+        } else {
+          stopParticleGifSync();
+        }
+      }
+
+      const particleGifSyncState = {
+        initialized: false,
+        initializing: false,
+        useCanvas: false,
+        items: [],
+        rafId: null,
+        startTime: 0,
+        lastFrame: -1,
+        decoding: false,
+        frameCount: 150,
+        frameDurationMs: 50,
+      };
+
+      async function initParticleGifSync() {
+        if (particleGifSyncState.initialized || particleGifSyncState.initializing) return;
+        particleGifSyncState.initializing = true;
+        const imgs = Array.from(document.querySelectorAll('#tabPanelParticles img[data-sync-gif]'));
+        if (!imgs.length) {
+          particleGifSyncState.initializing = false;
+          return;
+        }
+
+        if (typeof ImageDecoder !== 'undefined') {
+          try {
+            const items = await Promise.all(
+              imgs.map(async (img) => {
+                const res = await fetch(img.getAttribute('src'));
+                if (!res.ok) throw new Error('Fetch failed');
+                const buf = await res.arrayBuffer();
+                const decoder = new ImageDecoder({ data: buf, type: 'image/gif' });
+                await decoder.tracks.ready;
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || 800;
+                canvas.height = img.naturalHeight || 600;
+                canvas.className = img.className;
+                canvas.setAttribute('aria-label', img.alt || '');
+                img.parentElement.appendChild(canvas);
+                img.classList.add('hidden');
+                return {
+                  img,
+                  canvas,
+                  ctx: canvas.getContext('2d'),
+                  decoder,
+                  frameCount: decoder.tracks.selectedTrack?.frameCount || 150,
+                };
+              })
+            );
+            particleGifSyncState.items = items;
+            particleGifSyncState.frameCount = Math.min(...items.map((it) => it.frameCount));
+            particleGifSyncState.useCanvas = true;
+            particleGifSyncState.initialized = true;
+            particleGifSyncState.initializing = false;
+            return;
+          } catch (e) {
+            // Fall back to synchronized Blob URLs on <img>
+          }
+        }
+
+        try {
+          const items = await Promise.all(
+            imgs.map(async (img) => {
+              const res = await fetch(img.getAttribute('src'));
+              const blob = await res.blob();
+              return { img, blobUrl: URL.createObjectURL(blob) };
+            })
+          );
+          particleGifSyncState.items = items;
+          particleGifSyncState.useCanvas = false;
+          particleGifSyncState.initialized = true;
+        } catch (e) {
+          particleGifSyncState.items = imgs.map((img) => ({ img, origSrc: img.getAttribute('src') }));
+          particleGifSyncState.useCanvas = false;
+          particleGifSyncState.initialized = true;
+        } finally {
+          particleGifSyncState.initializing = false;
+        }
+      }
+
+      async function startParticleGifSync() {
+        await initParticleGifSync();
+        const body = document.getElementById('expResultsBody');
+        if (!body || body.classList.contains('hidden')) return;
+
+        if (particleGifSyncState.useCanvas) {
+          stopParticleGifSync();
+          particleGifSyncState.startTime = performance.now();
+          particleGifSyncState.lastFrame = -1;
+
+          const tick = async (now) => {
+            if (body.classList.contains('hidden')) return;
+            const elapsed = now - particleGifSyncState.startTime;
+            const frameIdx = Math.floor(elapsed / particleGifSyncState.frameDurationMs) % particleGifSyncState.frameCount;
+
+            if (frameIdx !== particleGifSyncState.lastFrame && !particleGifSyncState.decoding) {
+              particleGifSyncState.decoding = true;
+              try {
+                const decoded = await Promise.all(
+                  particleGifSyncState.items.map((it) => it.decoder.decode({ frameIndex: frameIdx }))
+                );
+                decoded.forEach((res, i) => {
+                  const it = particleGifSyncState.items[i];
+                  if (it.canvas.width !== res.image.displayWidth || it.canvas.height !== res.image.displayHeight) {
+                    it.canvas.width = res.image.displayWidth;
+                    it.canvas.height = res.image.displayHeight;
+                  }
+                  it.ctx.clearRect(0, 0, it.canvas.width, it.canvas.height);
+                  it.ctx.drawImage(res.image, 0, 0);
+                  res.image.close();
+                });
+                particleGifSyncState.lastFrame = frameIdx;
+              } catch (e) {
+                // Ignore transient decode errors
+              } finally {
+                particleGifSyncState.decoding = false;
+              }
+            }
+            particleGifSyncState.rafId = requestAnimationFrame(tick);
+          };
+
+          particleGifSyncState.rafId = requestAnimationFrame(tick);
+        } else {
+          // Fallback: reset all <img> sources in the same frame so they start together
+          requestAnimationFrame(() => {
+            particleGifSyncState.items.forEach((it) => {
+              const targetSrc = it.blobUrl || it.origSrc;
+              if (!targetSrc) return;
+              it.img.src = '';
+              it.img.src = targetSrc;
+            });
+          });
+        }
+      }
+
+      function stopParticleGifSync() {
+        if (particleGifSyncState.rafId !== null) {
+          cancelAnimationFrame(particleGifSyncState.rafId);
+          particleGifSyncState.rafId = null;
+        }
       }
 
       function switch2DResultTab(taskKey) {
