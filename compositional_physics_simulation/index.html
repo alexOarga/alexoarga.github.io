@@ -685,20 +685,9 @@
                   </p>
                 </div>
               </div>
-
-              <button
-                type="button"
-                id="toggleExpResultsBtn"
-                onclick="toggleExpResults()"
-                aria-expanded="false"
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-zinc-300 hover:border-red-300 hover:bg-red-50/40 text-xs font-bold text-zinc-800 hover:text-red-700 shadow-sm transition-colors"
-              >
-                <span id="toggleExpResultsLabel">Show Experimental Results</span>
-                <i id="toggleExpResultsIcon" class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200"></i>
-              </button>
             </div>
 
-            <div id="expResultsBody" class="hidden space-y-6">
+            <div id="expResultsBody" class="space-y-6">
               <!-- 2D Simulation Domain -->
               <div id="expDomain-2d" class="space-y-6">
               <!-- 2.1: QUALITATIVE ROLLOUT RESULTS -->
@@ -2407,6 +2396,7 @@
         renderMode1();
         renderSandbox();
         renderAllResults();
+        startParticleGifSync();
 
         let lastTick = performance.now();
         let lastInfTick = performance.now();
@@ -2593,23 +2583,6 @@
             </p>
           </div>
         `;
-      }
-
-      function toggleExpResults() {
-        const body = document.getElementById('expResultsBody');
-        const label = document.getElementById('toggleExpResultsLabel');
-        const icon = document.getElementById('toggleExpResultsIcon');
-        const btn = document.getElementById('toggleExpResultsBtn');
-        if (!body) return;
-        const isHidden = body.classList.toggle('hidden');
-        if (label) label.textContent = isHidden ? 'Show Experimental Results' : 'Hide Experimental Results';
-        if (icon) icon.classList.toggle('rotate-180', !isHidden);
-        if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
-        if (!isHidden) {
-          startParticleGifSync();
-        } else {
-          stopParticleGifSync();
-        }
       }
 
       const particleGifSyncState = {
