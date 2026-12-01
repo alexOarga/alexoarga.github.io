@@ -2549,9 +2549,7 @@
         { key: 'gns', label: 'GNS', highlight: false }
       ];
 
-      let active2DResultTab = 'pairwise';
-
-      function renderResultPanel(taskKey) {
+      function renderResultPanel(taskKey, headingLabel) {
         const cfg = RESULTS_CONFIG[taskKey];
         if (!cfg) return '';
 
@@ -2588,9 +2586,9 @@
           `;
         };
 
-        const hiddenClass = taskKey === active2DResultTab ? '' : 'hidden';
         return `
-          <div id="resultPanel-${taskKey}" class="${hiddenClass}">
+          <div id="resultPanel-${taskKey}" class="pt-6 first:pt-0 border-t border-zinc-100 first:border-t-0">
+            <h4 class="text-sm font-bold text-zinc-800 mb-3">${headingLabel || cfg.title}</h4>
             <div class="space-y-5">
               ${renderRow('id', cfg.idLabel, false)}
               ${renderRow('ood', cfg.oodLabel, true)}
@@ -2760,54 +2758,25 @@
         }
       }
 
-      function switch2DResultTab(taskKey) {
-        if (!RESULTS_CONFIG[taskKey]) return;
-        active2DResultTab = taskKey;
-        ['pairwise', 'high_order', 'anisotropic'].forEach((k) => {
-          const panel = document.getElementById(`resultPanel-${k}`);
-          const btn = document.getElementById(`resultTabBtn-${k}`);
-          if (panel) panel.classList.toggle('hidden', k !== taskKey);
-          if (btn) {
-            if (k === taskKey) {
-              btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white shadow-sm transition-colors';
-            } else {
-              btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition-colors';
-            }
-          }
-        });
-      }
-
       function renderAllResults() {
         const container = document.getElementById('resultsCardsContainer');
         if (!container) return;
 
-        const tabs = [
+        const tasks = [
           { key: 'pairwise', label: '2D Pairwise' },
           { key: 'high_order', label: '2D High-Order' },
           { key: 'anisotropic', label: '2D Anisotropic' }
         ];
 
-        const tabButtons = tabs.map((t) => {
-          const cls = t.key === active2DResultTab
-            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white shadow-sm transition-colors'
-            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition-colors';
-          return `<button type="button" id="resultTabBtn-${t.key}" onclick="switch2DResultTab('${t.key}')" class="${cls}">${t.label}</button>`;
-        }).join('');
-
-        const panels = tabs.map((t) => renderResultPanel(t.key)).join('');
+        const panels = tasks.map((t) => renderResultPanel(t.key, t.label)).join('');
 
         container.innerHTML = `
           <div class="text-zinc-900 py-2 flex flex-col justify-between">
-            <div class="mb-3">
+            <div class="mb-4">
               <h3 class="text-base font-bold text-zinc-900">2D Simulation</h3>
             </div>
 
-            <div class="max-w-4xl mx-auto w-full">
-              <div class="mb-4 flex justify-end">
-                <div class="inline-flex items-center gap-1 bg-zinc-100 border border-zinc-200 p-1 rounded-xl">
-                  ${tabButtons}
-                </div>
-              </div>
+            <div class="max-w-4xl mx-auto w-full space-y-8">
               ${panels}
             </div>
           </div>
