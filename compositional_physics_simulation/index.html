@@ -290,9 +290,333 @@
           font-size: 0.875rem;
         }
       }
+
+      /* Contents index. It starts at section 1, so it is not on screen for the title and abstract.
+         Wide screens: a sidebar column in .toc-layout that scrolls in with section 1 and then sticks.
+         Narrower screens: a slide-in panel opened with the .toc-toggle edge tab. */
+      :root {
+        --toc-width: 13.5rem;
+      }
+
+      .page-toc {
+        z-index: 50;
+        padding: 2rem 1rem 2rem 1.25rem;
+        overflow-y: auto;
+        background: #ffffff;
+        border-right: 1px solid var(--border);
+        font-size: 0.8rem;
+        line-height: 1.35;
+      }
+
+      .toc-heading {
+        margin-bottom: 0.75rem;
+        padding-left: 0.75rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-subtle);
+      }
+
+      .toc-link {
+        display: block;
+        padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+        border-left: 2px solid var(--border);
+        border-radius: 0 6px 6px 0;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .toc-sublist .toc-link {
+        padding-left: 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-subtle);
+      }
+
+      .toc-link:hover {
+        color: var(--accent);
+      }
+
+      /* Section that contains the active entry */
+      .toc-link.is-within {
+        color: var(--text-main);
+      }
+
+      .toc-link.is-active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background-color: #fef2f2;
+      }
+
+      .toc-toggle {
+        position: fixed;
+        top: 50%;
+        left: 0;
+        z-index: 49;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 3rem;
+        /* Tucked away off the edge until the script marks it .is-available (section 1 reached) */
+        visibility: hidden;
+        transform: translate(-100%, -50%);
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 0;
+        border-radius: 0 10px 10px 0;
+        box-shadow: var(--shadow-md);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .toc-toggle.is-available {
+        visibility: visible;
+        transform: translateY(-50%);
+        transition: transform 0.25s ease, visibility 0s;
+      }
+
+      @media (min-width: 1280px) {
+        .toc-layout {
+          display: grid;
+          grid-template-columns: var(--toc-width) minmax(0, 1fr);
+        }
+        .page-toc {
+          position: sticky;
+          top: 0;
+          align-self: start;
+          height: 100vh;
+          height: 100svh;
+          border-top: 1px solid var(--border);
+        }
+        .toc-toggle {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1279.98px) {
+        .page-toc {
+          position: fixed;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: min(17rem, 82vw);
+          visibility: hidden;
+          transform: translateX(-100%);
+          transition: transform 0.25s ease, visibility 0s linear 0.25s;
+        }
+        .page-toc.is-open {
+          visibility: visible;
+          transform: none;
+          box-shadow: 0 10px 40px rgba(24, 24, 27, 0.18);
+          transition: transform 0.25s ease, visibility 0s;
+        }
+      }
+
+      /* Section 1: scroll-driven explainer.
+         .cpm-track is the scroll distance, .cpm-stage stays pinned while it is scrolled through. */
+      .cpm-track {
+        /* Scroll distance the stage stays pinned for. This is only a fallback: the script
+           sets it to the sum of the CPM_SEGMENTS lengths, which is where speeds are tuned. */
+        --cpm-scroll: 1000vh;
+        position: relative;
+        height: calc(100vh + var(--cpm-scroll));
+      }
+
+      .cpm-stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 1rem 0;
+        overflow: hidden;
+      }
+
+      @supports (height: 100svh) {
+        .cpm-track {
+          height: calc(100svh + var(--cpm-scroll));
+        }
+        .cpm-stage {
+          height: 100svh;
+        }
+      }
+
+      /* Variants of the same slot are stacked in one grid cell and crossfaded per step */
+      .cpm-swap {
+        display: grid;
+        justify-items: stretch;
+      }
+
+      .cpm-swap > * {
+        grid-area: 1 / 1;
+      }
+
+      #cpmStage [data-cpm-show] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+      }
+
+      #cpmStage[data-step="0"] [data-cpm-show~="0"],
+      #cpmStage[data-step="1"] [data-cpm-show~="1"],
+      #cpmStage[data-step="2"] [data-cpm-show~="2"] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.3s ease, visibility 0s;
+      }
+
+      /* Fixed-height column: header and controls stay put between steps,
+         the diagram is centered in whatever height is left in between */
+      .cpm-column {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        max-height: 46rem;
+      }
+
+      /* Diagram area; fitCPMDiagram() scales .cpm-fit-inner down when it would overflow it */
+      .cpm-fit-outer {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .cpm-fit-inner {
+        flex: none;
+        width: 100%;
+        transform-origin: center center;
+      }
+
+      /* 1.1 training captions under each pairwise potential */
+      .cpm-pair-status {
+        height: 3.5rem;
+        overflow: hidden;
+        transition: height 0.3s ease, opacity 0.3s ease;
+      }
+
+      #cpmStage:not([data-step="0"]) .cpm-pair-status {
+        height: 0;
+        opacity: 0;
+      }
+
+      .cpm-stepper {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .cpm-step-btn {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 3.25rem;
+        padding: 0.15rem 0;
+        text-align: left;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text-subtle);
+        cursor: pointer;
+        transition: color 0.2s ease;
+      }
+
+      .cpm-step-btn:hover {
+        color: var(--text-main);
+      }
+
+      .cpm-step-btn.is-active {
+        color: var(--accent);
+      }
+
+      .cpm-step-bar {
+        display: block;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+
+      .cpm-step-fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+
+      .cpm-scroll-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--text-subtle);
+      }
+
+      @media (min-width: 640px) {
+        .cpm-step-btn {
+          min-width: 5.75rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        /* One non-wrapping row: let it take its natural width so it can be scaled to fit */
+        .cpm-fit-inner {
+          width: max-content;
+          min-width: 100%;
+        }
+      }
+
+      @media (max-width: 639.98px) {
+        /* Phones: leave as much of the pinned viewport as possible to the diagram */
+        .cpm-stage {
+          padding: 0.75rem 0;
+        }
+        .cpm-scroll-hint {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1023.98px) {
+        /* Below lg the diagram wraps onto two rows: keep only the one-line training status */
+        .cpm-pair-status {
+          height: 1.1rem;
+        }
+        .cpm-pair-status p {
+          display: none;
+        }
+
+        /* Below lg the 1.1 loss caption is in the flow, so it collapses in the other steps */
+        #cpmStage .cpm-loss-note {
+          max-height: 4.5rem;
+          overflow: hidden;
+          transition: opacity 0.3s ease, visibility 0s linear 0.3s, max-height 0.3s ease, margin 0.3s ease;
+        }
+        #cpmStage[data-step="0"] .cpm-loss-note {
+          transition: opacity 0.3s ease, visibility 0s, max-height 0.3s ease, margin 0.3s ease;
+        }
+        #cpmStage:not([data-step="0"]) .cpm-loss-note {
+          max-height: 0;
+          margin-top: 0;
+        }
+      }
     </style>
   </head>
   <body>
+    <!-- Edge tab that opens the contents index below xl. Only shown from section 1 onwards. -->
+    <button id="tocToggle" class="toc-toggle" type="button" aria-label="Contents" aria-controls="pageToc" aria-expanded="false" onclick="togglePageToc()">
+      <i class="fa-solid fa-list-ul"></i>
+    </button>
+
     <div class="page-backdrop">
       <main class="paper-container">
         <header class="hero">
@@ -318,11 +642,12 @@
           </div>
 
           <div class="action-links">
-            <a class="btn btn-primary" href="#">
+            <!-- Temporary: points at the PDF until the arXiv page exists -->
+            <a class="btn btn-primary" href="assets/neurips_2026_arxiv.pdf" target="_blank" rel="noopener noreferrer">
               <i class="ai ai-arxiv"></i>
               <span>arXiv</span>
             </a>
-            <a class="btn btn-secondary" href="#">
+            <a class="btn btn-secondary" href="assets/neurips_2026_arxiv.pdf" target="_blank" rel="noopener noreferrer">
               <i class="fa-regular fa-file-pdf"></i>
               <span>PDF</span>
             </a>
@@ -347,241 +672,82 @@
         <div class="section-divider"></div>
       </main>
 
+      <!-- Everything from section 1 onwards sits next to the contents index, so the index
+           is not on screen for the title and abstract and scrolls into view with section 1. -->
+      <div class="toc-layout">
+      <!-- CONTENTS INDEX: sticky sidebar on wide screens, slide-in panel opened with the edge tab below xl -->
+      <nav id="pageToc" class="page-toc" aria-label="Contents">
+        <p class="toc-heading">Contents</p>
+        <ol class="toc-list">
+          <li><a class="toc-link" href="#abstract" data-toc-target="abstract">Abstract</a></li>
+          <li>
+            <a class="toc-link" href="#sectionCPM" data-toc-target="sectionCPM">1. Compositional Potential Minimization</a>
+            <ol class="toc-sublist">
+              <!-- Steps of the pinned explainer: these scroll to a position inside #sectionCPM -->
+              <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="0">1.1 Training</a></li>
+              <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="1">1.2 Inference</a></li>
+              <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="2">1.3 Zero-Shot</a></li>
+            </ol>
+          </li>
+          <li>
+            <a class="toc-link" href="#sectionResults" data-toc-target="sectionResults">2. Experimental Results</a>
+            <ol class="toc-sublist">
+              <li><a class="toc-link" href="#expDomain-2d" data-toc-target="expDomain-2d">2D Simulation</a></li>
+              <li><a class="toc-link" href="#expDomain-3d" data-toc-target="expDomain-3d">3D Simulation</a></li>
+              <li><a class="toc-link" href="#expDomain-particles" data-toc-target="expDomain-particles">Particle Simulation</a></li>
+            </ol>
+          </li>
+          <li><a class="toc-link" href="#related-work" data-toc-target="related-work">3. Related Work</a></li>
+          <li><a class="toc-link" href="#bibtex" data-toc-target="bibtex">4. BibTeX</a></li>
+        </ol>
+      </nav>
+      <div class="toc-content">
+
       <!-- INTERACTIVE EXPLAINER -->
-      <div id="sectionCPM" class="w-full">
-        <!-- 1.1: COMPOSITIONAL SIMULATION TRAINING -->
-        <section id="tabPanel1b" class="w-full min-h-screen flex flex-col justify-center py-12 bg-zinc-50 border-t border-zinc-200">
-          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
-            <div class="flex items-center gap-3.5 border-b-2 border-zinc-200 pb-4 mb-6">
-              <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">1</span>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-                Compositional Potential Minimization
-              </h2>
-            </div>
-
-            <div class="mb-3">
-              <h3 class="text-base font-bold text-zinc-900">1.1 Compositional Energy Training</h3>
-              <p class="text-xs text-zinc-600 mt-1">
-                Individual pairwise potentials <span class="font-semibold text-zinc-800">\( E_\theta(y, x_i, x_j) \)</span> sum into <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span>. Training is done so that <span class="font-semibold text-zinc-900">\( y_i \)</span> is assigned the minimum of the energy function.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4 lg:mb-10">
-              <!-- Initial Setting (t = 0) -->
-              <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-zinc-50 shadow-inner">
-                  <canvas id="canvasS1bInitial" width="236" height="236" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-                </div>
-                <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
+      <!-- One pinned stage. Scrolling through #sectionCPM drives steps 1.1 → 1.2 → 1.3 and their animations. -->
+      <div id="sectionCPM" class="cpm-track w-full bg-zinc-50 border-t border-zinc-200">
+        <section id="cpmStage" class="cpm-stage" data-step="0">
+          <div class="cpm-column max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-zinc-200 pb-3 mb-3 sm:mb-4">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">1</span>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+                  Compositional Potential Minimization
+                </h2>
               </div>
 
-              <!-- Left Curly Brace: Decomposing Initial Setting into Pairwise Potentials -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the initial setting">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- Stacked Pairwise Particles + Potentials Being Summed -->
-              <div class="flex flex-col items-center gap-1.5 shrink-0">
-                <div class="flex flex-col items-center max-w-[220px] text-center">
-                  <div class="flex items-center gap-1.5">
-                    <canvas id="canvasS1bSumPair1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
-                    <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasS1bSumMini1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
-                  </div>
-                  <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_1}) \)</span>
-                  <div id="s1bPair1StatusTitle" class="text-[10px] font-semibold text-red-700 mt-0.5 leading-tight">Self-Discovered Potential Well</div>
-                  <p id="s1bPair1StatusDesc" class="text-[9.5px] text-zinc-500 leading-snug mt-0.5"></p>
-                </div>
-                <span class="text-sm mono-math font-extrabold text-red-600 leading-none">+</span>
-                <div class="flex flex-col items-center max-w-[220px] text-center">
-                  <div class="flex items-center gap-1.5">
-                    <canvas id="canvasS1bSumPair2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
-                    <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasS1bSumMini2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
-                  </div>
-                  <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_2}) \)</span>
-                  <div id="s1bPair2StatusTitle" class="text-[10px] font-semibold text-red-700 mt-0.5 leading-tight">Self-Discovered Potential Well</div>
-                  <p id="s1bPair2StatusDesc" class="text-[9.5px] text-zinc-500 leading-snug mt-0.5"></p>
-                </div>
-              </div>
-
-              <!-- Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition: E_θ(y, x_i, x_j₁) + E_θ(y, x_i, x_j₂) = Σ_j E_θ(y)">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- Composed Landscape + Colorbar + Rollout Grouped with Bottom Loss Bracket -->
-              <div class="relative col-span-2 w-full lg:w-auto flex flex-col items-center shrink-0">
-                <div class="w-full grid grid-cols-2 lg:flex items-center justify-items-center lg:justify-center gap-3 sm:gap-4">
-                  <!-- Composed Landscape + Colorbar -->
-                  <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
-                    <div class="flex flex-col items-center shrink-0">
-                      <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                        <canvas id="canvasS1bTotal" width="236" height="236" class="w-full h-full"></canvas>
-                      </div>
-                      <span class="text-xs text-red-700 mt-1.5 font-semibold text-center">Composed \( \sum_j E_\theta(y) \)</span>
-                    </div>
-
-                    <!-- Viridis Colorbar -->
-                    <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
-                      <span>High</span>
-                      <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
-                      <span>Low</span>
-                    </div>
-                  </div>
-
-                  <!-- Rollout Preview -->
-                  <div class="flex flex-col items-center shrink-0">
-                    <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                      <canvas id="canvasS1bMotion" width="236" height="236" class="w-full h-full"></canvas>
-                    </div>
-                    <span class="text-xs text-zinc-700 mt-1.5 font-semibold text-center">Ground Truth Data</span>
-                  </div>
-                </div>
-
-                <!-- Horizontal Curly Bracket Spanning Both Diagrams + Loss Caption -->
-                <div class="w-full flex flex-col items-center mt-2 px-1 lg:absolute lg:top-full lg:left-0 lg:right-0">
-                  <svg class="w-full h-4 overflow-visible" viewBox="0 0 280 18" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M 6 2 C 6 9, 16 9, 30 9 L 122 9 C 133 9, 140 12, 140 16 C 140 12, 147 9, 158 9 L 250 9 C 264 9, 274 9, 274 2" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                  </svg>
-                  <p class="text-[11px] text-zinc-700 font-medium text-center leading-tight mt-1">
-                    <span class="font-bold text-red-600">Loss:</span> train such that ground truth prediction is assigned low energy
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card Footer: Training Controls -->
-            <div class="mt-4 pt-4 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button id="btnPlayEpoch1b" onclick="togglePlayEpoch()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
-                  <span id="playIcon1b">⏸</span>
-                  <span id="playLabel1b">Pause Training</span>
+              <!-- Step indicator: bars fill with scroll progress, click to jump to a step -->
+              <nav id="cpmStepper" class="cpm-stepper" aria-label="Explainer steps">
+                <button type="button" class="cpm-step-btn" onclick="goToCPMStep(0)">
+                  <span>1.1<span class="hidden sm:inline"> Training</span></span>
+                  <span class="cpm-step-bar"><span class="cpm-step-fill"></span></span>
                 </button>
-                <button onclick="resetEpoch()" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition">
-                  ↺ Reset Epoch 0
+                <button type="button" class="cpm-step-btn" onclick="goToCPMStep(1)">
+                  <span>1.2<span class="hidden sm:inline"> Inference</span></span>
+                  <span class="cpm-step-bar"><span class="cpm-step-fill"></span></span>
                 </button>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Training Epoch:</span>
-                <input id="epochSlider1b" type="range" min="0" max="200" value="185" oninput="onEpochSliderInput(this.value)" class="w-36 sm:w-48" />
-                <span id="epochValueLabel1b" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center">
-                  185
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- 1.2: INFERENCE WITH GRADIENT DESCENT -->
-        <section id="tabPanelInference" class="w-full min-h-screen flex flex-col justify-center py-12 bg-white border-t border-zinc-200">
-          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
-            <div class="mb-3">
-              <h3 class="text-base font-bold text-zinc-900">1.2 Global Energy Minimization</h3>
-              <p class="text-xs text-zinc-600 mt-1">
-                Starting from a noisy initialization <span class="font-semibold text-red-700">\( y_i^{(0)} \)</span>, iterative gradient descent traverses the summed potential <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span> to converge on the predicted next state <span class="font-semibold text-zinc-900">\( \hat{y}_i \)</span>.
-              </p>
+                <button type="button" class="cpm-step-btn" onclick="goToCPMStep(2)">
+                  <span>1.3<span class="hidden sm:inline"> Zero-Shot</span></span>
+                  <span class="cpm-step-bar"><span class="cpm-step-fill"></span></span>
+                </button>
+              </nav>
             </div>
 
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4">
-              <!-- Initial Setting (t = 0) -->
-              <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasInfInitial" width="236" height="236" class="w-full h-full"></canvas>
-                </div>
-                <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
+            <!-- Step title + description (one per step, crossfaded) -->
+            <div class="cpm-swap">
+              <div data-cpm-show="0">
+                <h3 class="text-base font-bold text-zinc-900">1.1 Compositional Energy Training</h3>
+                <p class="text-xs text-zinc-600 mt-1">
+                  Individual pairwise potentials <span class="font-semibold text-zinc-800">\( E_\theta(y, x_i, x_j) \)</span> sum into <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span>. Training is done so that <span class="font-semibold text-zinc-900">\( y_i \)</span> is assigned the minimum of the energy function.
+                </p>
               </div>
-
-              <!-- Left Curly Brace: Decomposing Initial Setting into Pairwise Potentials -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the initial setting">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+              <div data-cpm-show="1">
+                <h3 class="text-base font-bold text-zinc-900">1.2 Global Energy Minimization</h3>
+                <p class="text-xs text-zinc-600 mt-1">
+                  Starting from a noisy initialization <span class="font-semibold text-red-700">\( y_i^{(0)} \)</span>, iterative gradient descent traverses the summed potential <span class="font-semibold text-red-700">\( \sum_j E_\theta(y) \)</span> to converge on the predicted next state <span class="font-semibold text-zinc-900">\( \hat{y}_i \)</span>.
+                </p>
               </div>
-
-              <!-- Stacked Pairwise Particles + Potentials Being Summed -->
-              <div class="flex flex-col items-center gap-1.5 shrink-0">
-                <div class="flex flex-col items-center">
-                  <div class="flex items-center gap-1.5">
-                    <canvas id="canvasInfSumPair1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₁)"></canvas>
-                    <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasInfSumMini1" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
-                  </div>
-                  <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_1}) \)</span>
-                </div>
-                <span class="text-sm mono-math font-extrabold text-red-600 leading-none">+</span>
-                <div class="flex flex-col items-center">
-                  <div class="flex items-center gap-1.5">
-                    <canvas id="canvasInfSumPair2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 bg-white shadow-sm" title="Isolated pair (i, j₂)"></canvas>
-                    <span class="text-xs text-zinc-400 font-bold">→</span>
-                    <canvas id="canvasInfSumMini2" width="90" height="90" class="w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm"></canvas>
-                  </div>
-                  <span class="text-[10px] text-zinc-600 mt-1">\( E_\theta(y, x_i, x_{j_2}) \)</span>
-                </div>
-              </div>
-
-              <!-- Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition: E_θ(y, x_i, x_j₁) + E_θ(y, x_i, x_j₂) = Σ_j E_θ(y)">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- Composed Landscape GD + Colorbar -->
-              <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                    <canvas id="canvasInfTotal" width="236" height="236" class="w-full h-full"></canvas>
-                  </div>
-                  <span class="text-xs text-red-700 mt-1.5 font-semibold text-center">GD on \( \sum_j E_\theta(y) \)</span>
-                </div>
-
-                <!-- Viridis Colorbar -->
-                <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
-                  <span>High</span>
-                  <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
-                  <span>Low</span>
-                </div>
-              </div>
-
-              <!-- Rollout Preview -->
-              <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasInfMotion" width="236" height="236" class="w-full h-full"></canvas>
-                </div>
-                <span class="text-xs text-zinc-700 mt-1.5 font-semibold text-center">Predicted Motion</span>
-              </div>
-            </div>
-
-            <!-- Card Footer: Inference Controls -->
-            <div class="mt-4 pt-4 border-t border-zinc-200 flex flex-wrap items-center justify-end gap-4">
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Gradient Descent Steps:</span>
-                <input id="infStepsSlider" type="range" min="1" max="12" value="9" oninput="updateInfGDSteps(this.value)" class="w-36 sm:w-48" />
-                <span id="infStepsValue" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center">S = 9</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- 1.3: GENERALIZATION BY COMPOSITIONAL ENERGY MINIMIZATION -->
-        <section id="tabPanel2" class="w-full min-h-screen flex flex-col justify-center py-12 bg-zinc-100/80 border-t border-zinc-200">
-          <div class="max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900 flex flex-col justify-between">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
+              <div data-cpm-show="2">
                 <h3 class="text-base font-bold text-zinc-900">1.3 Zero-Shot Compositional Energy Minimization</h3>
                 <p class="text-xs text-zinc-600 mt-1">
                   Starting from a noisy initialization <span class="font-semibold text-red-700">\( y_i^{(0)} \)</span>, iterative gradient descent minimizes the larger composition of learned pairwise potentials <span class="font-semibold text-red-700">\( \sum_j E_\theta(y, x_i, x_j) \)</span>, enabling zero-shot generalization to more interacting particles without retraining.
@@ -589,78 +755,135 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-5 lg:gap-6 xl:gap-9 my-6 py-4">
-              <!-- Left: Interactive Physical Scene (t = 0) -->
-              <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasSandboxScene" width="236" height="236" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-                </div>
-                <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
-              </div>
-
-              <!-- Left Curly Brace: Decomposing Interactive Scene into Pairwise Potentials -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the interactive scene">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- Dynamically Stacked Pairwise Mini-Landscapes (All active neighbors shown) -->
-              <div id="sandboxMiniSumStack" class="flex flex-col items-center gap-1.5 shrink-0 px-1">
-                <!-- Populated by renderSandbox() -->
-              </div>
-
-              <!-- Right Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
-              <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition of all pairwise landscapes into Σ_j E_θ(y)">
-                <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                  <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-
-              <!-- Composed Landscape GD + Colorbar -->
-              <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
-                <div class="flex flex-col items-center shrink-0">
-                  <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
-                    <canvas id="canvasSandboxTotal" width="236" height="236" class="w-full h-full"></canvas>
+            <!-- Diagram (scaled down by fitCPMDiagram() when it would not fit the pinned viewport) -->
+            <div id="cpmFitOuter" class="cpm-fit-outer">
+              <div id="cpmFitInner" class="cpm-fit-inner">
+                <div class="grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-4 lg:gap-6 xl:gap-9 py-3 lg:pb-14">
+                  <!-- Initial Setting (t = 0) -->
+                  <div class="flex flex-col items-center shrink-0">
+                    <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                      <canvas id="canvasCPMScene" width="236" height="236" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    </div>
+                    <span class="text-xs text-zinc-700 mt-1.5 font-semibold">Initial Setting</span>
                   </div>
-                  <span class="text-xs font-semibold text-red-700 mt-1.5 text-center">GD on \( \sum_j E_\theta(y) \)</span>
-                </div>
 
-                <!-- Viridis Colorbar -->
-                <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
-                  <span>High</span>
-                  <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
-                  <span>Low</span>
-                </div>
-              </div>
+                  <!-- Left Curly Brace: Decomposing Initial Setting into Pairwise Potentials -->
+                  <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-5" title="Pairwise decomposition of the initial setting">
+                    <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
+                      <line x1="0" y1="88" x2="10" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M 32 10 C 20 10, 20 18, 20 32 L 20 68 C 20 80, 16 88, 10 88 C 16 88, 20 96, 20 108 L 20 144 C 20 158, 20 166, 32 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
 
-              <!-- Animated Rollout Preview -->
-              <div class="flex flex-col items-center shrink-0">
-                <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
-                  <canvas id="canvasSandboxMotion" width="236" height="236" class="w-full h-full"></canvas>
+                  <!-- Stacked Pairwise Particles + Potentials Being Summed (one row per neighbor) -->
+                  <div id="cpmPairStack" class="flex items-center gap-2 shrink-0 px-1">
+                    <!-- Populated by syncCPMPairStack() -->
+                  </div>
+
+                  <!-- Curly Brace & Summation Arrow Pointing Right into Σ_j E_θ(y) -->
+                  <div class="hidden lg:flex flex-col items-center justify-center shrink-0 mb-4" title="Additive composition of all pairwise landscapes into Σ_j E_θ(y)">
+                    <svg class="w-9 h-[176px] lg:h-[208px] xl:h-[236px] overflow-visible" viewBox="0 0 36 176" fill="none" xmlns="http://www.w3.org/2000/svg" >
+                      <path d="M 4 10 C 16 10, 16 18, 16 32 L 16 68 C 16 80, 20 88, 26 88 C 20 88, 16 96, 16 108 L 16 144 C 16 158, 16 166, 4 166" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <line x1="26" y1="88" x2="35" y2="88" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M 30.5 82.5 L 36 88 L 30.5 93.5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+
+                  <!-- Composed Landscape + Colorbar + Motion, grouped with the 1.1 loss bracket -->
+                  <div class="relative col-span-2 w-full lg:w-auto flex flex-col items-center shrink-0">
+                    <div class="w-full grid grid-cols-2 lg:flex items-center justify-items-center lg:justify-center gap-3 sm:gap-4 lg:gap-6">
+                      <!-- Composed Landscape + Colorbar -->
+                      <div class="flex items-start justify-center gap-1.5 sm:gap-2 shrink-0">
+                        <div class="flex flex-col items-center shrink-0">
+                          <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-red-500 shadow-md">
+                            <canvas id="canvasCPMTotal" width="236" height="236" class="w-full h-full"></canvas>
+                          </div>
+                          <span class="cpm-swap text-xs text-red-700 mt-1.5 font-semibold text-center">
+                            <span data-cpm-show="0">Composed \( \sum_j E_\theta(y) \)</span>
+                            <span data-cpm-show="1 2">GD on \( \sum_j E_\theta(y) \)</span>
+                          </span>
+                        </div>
+
+                        <!-- Viridis Colorbar -->
+                        <div class="flex flex-col items-center h-[144px] sm:h-[176px] lg:h-[208px] xl:h-[236px] justify-between text-[9px] sm:text-[9.5px] mono-math text-zinc-600 py-0.5 shrink-0">
+                          <span>High</span>
+                          <div class="w-2 flex-1 my-1 rounded-full viridis-bar border border-zinc-300"></div>
+                          <span>Low</span>
+                        </div>
+                      </div>
+
+                      <!-- Ground truth (1.1) / predicted rollout (1.2, 1.3) -->
+                      <div class="flex flex-col items-center shrink-0">
+                        <div class="relative w-[144px] h-[144px] sm:w-[176px] sm:h-[176px] lg:w-[208px] lg:h-[208px] xl:w-[236px] xl:h-[236px] rounded-xl overflow-hidden border-2 border-zinc-300 bg-white shadow-inner">
+                          <canvas id="canvasCPMMotion" width="236" height="236" class="w-full h-full"></canvas>
+                        </div>
+                        <span class="cpm-swap text-xs text-zinc-700 mt-1.5 font-semibold text-center">
+                          <span data-cpm-show="0">Ground Truth Data</span>
+                          <span data-cpm-show="1 2">Predicted Motion</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- 1.1 only: Horizontal Curly Bracket Spanning Both Diagrams + Loss Caption -->
+                    <div data-cpm-show="0" class="cpm-loss-note w-full flex flex-col items-center mt-2 px-1 lg:absolute lg:top-full lg:left-0 lg:right-0">
+                      <svg class="w-full h-4 overflow-visible" viewBox="0 0 280 18" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 6 2 C 6 9, 16 9, 30 9 L 122 9 C 133 9, 140 12, 140 16 C 140 12, 147 9, 158 9 L 250 9 C 264 9, 274 9, 274 2" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                      </svg>
+                      <p class="text-[11px] text-zinc-700 font-medium text-center leading-tight mt-1">
+                        <span class="font-bold text-red-600">Loss:</span> train such that ground truth prediction is assigned low energy
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <span class="text-xs font-semibold text-zinc-700 mt-1.5 text-center">Predicted Motion</span>
               </div>
             </div>
 
-            <!-- Card Footer: Sandbox Controls -->
-            <div class="mt-4 pt-4 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Zero-Shot Neighbor Count:</span>
-                <div class="flex items-center gap-1.5 bg-zinc-100 px-2.5 py-1 rounded-xl border border-zinc-200">
-                  <button onclick="changeSandboxParticleCount(-1)" class="w-6 h-6 rounded-lg bg-white border border-zinc-300 font-bold text-zinc-700 hover:bg-zinc-50">−</button>
-                  <span id="sandboxCountLabel" class="mono-math text-xs font-bold px-2 text-red-700">4 Neighbors (OOD Zero-Shot)</span>
-                  <button onclick="changeSandboxParticleCount(1)" class="w-6 h-6 rounded-lg bg-white border border-zinc-300 font-bold text-zinc-700 hover:bg-zinc-50">+</button>
+            <!-- Footer controls (one set per step, crossfaded) -->
+            <div class="cpm-swap mt-2 pt-3 border-t border-zinc-200">
+              <!-- 1.1: training epoch follows the scroll position; the slider scrubs it -->
+              <div data-cpm-show="0" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span class="cpm-scroll-hint">
+                  <i class="fa-solid fa-arrows-up-down"></i>
+                  <span>Scroll to train the potentials</span>
+                </span>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Training Epoch:</span>
+                  <input id="epochSlider1b" type="range" min="0" max="200" value="0" oninput="onEpochSliderInput(this.value)" class="w-36 sm:w-48" aria-label="Training epoch" />
+                  <span id="epochValueLabel1b" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center">
+                    0
+                  </span>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Gradient Descent Steps:</span>
-                <input id="sandboxStepsSlider" type="range" min="1" max="10" value="7" oninput="updateSandboxGDSteps(this.value)" class="w-36 sm:w-48" />
-                <span id="sandboxStepsValue" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center">S = 7</span>
+              <!-- 1.2: scroll advances the gradient descent steps, then the rollout -->
+              <div data-cpm-show="1" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span class="cpm-scroll-hint">
+                  <i class="fa-solid fa-arrows-up-down"></i>
+                  <span>Scroll to run gradient descent</span>
+                </span>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Gradient Descent Steps:</span>
+                  <input id="infStepsSlider" type="range" min="1" max="12" value="9" oninput="updateInfGDSteps(this.value)" class="w-36 sm:w-48 min-w-0" aria-label="Gradient descent steps" />
+                  <span id="infStepsValue" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center whitespace-nowrap">S = 9</span>
+                </div>
+              </div>
+
+              <!-- 1.3: neighbor count + gradient descent steps -->
+              <div data-cpm-show="2" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="hidden sm:inline text-xs font-bold text-zinc-600 whitespace-nowrap">Zero-Shot Neighbor Count:</span>
+                  <div class="flex items-center gap-1.5 bg-zinc-100 px-2.5 py-1 rounded-xl border border-zinc-200">
+                    <button onclick="changeSandboxParticleCount(-1)" class="w-6 h-6 rounded-lg bg-white border border-zinc-300 font-bold text-zinc-700 hover:bg-zinc-50" aria-label="Remove a neighbor">−</button>
+                    <span id="sandboxCountLabel" class="mono-math text-xs font-bold px-2 text-red-700">4 Neighbors (OOD Zero-Shot)</span>
+                    <button onclick="changeSandboxParticleCount(1)" class="w-6 h-6 rounded-lg bg-white border border-zinc-300 font-bold text-zinc-700 hover:bg-zinc-50" aria-label="Add a neighbor">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Gradient Descent Steps:</span>
+                  <input id="sandboxStepsSlider" type="range" min="1" max="10" value="7" oninput="updateSandboxGDSteps(this.value)" class="w-36 sm:w-48 min-w-0" aria-label="Gradient descent steps" />
+                  <span id="sandboxStepsValue" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white mono-math text-xs font-bold min-w-[54px] text-center whitespace-nowrap">S = 7</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1040,6 +1263,9 @@
             </section>
           </div>
         </div>
+
+      </div><!-- /.toc-content -->
+      </div><!-- /.toc-layout -->
     </div>
 
     <script>
@@ -1119,28 +1345,18 @@
       }
 
       // -------------------------------------------------------------------------
-      // 2. SECTION 1, 2 & 3 STATE
+      // 2. SECTION 1 STATE (ONE SCROLL-DRIVEN EXPLAINER: 1.1 → 1.2 → 1.3)
       // -------------------------------------------------------------------------
-      let motionPhase = 0;
-      let currentEpoch = 185;
-      let isPlayingEpoch = true;
-      let epochPauseUntil = 0;
-      let s1bGDSteps = 9;
+      // Scene used by 1.1 (training) and 1.2 (inference)
       let infGDSteps = 9;
-      let infAnimStep = 1;
-      let infPauseUntil = 0;
-      let infRolloutPhase = 0;
       let mode1Target = { x: 0.0, y: 0.0 };
       let mode1Neighbors = [
         { id: 1, x: -0.80, y: 0.0,   vx: 0.45, vy: 0.0,  label: 'j1' },
         { id: 2, x:  0.0,  y: -0.80, vx: 0.0,  vy: 0.45, label: 'j2' }
       ];
 
-      // Section 3 State (Generalization by Compositional Energy Minimization)
+      // Scene used by 1.3 (zero-shot composition with more neighbors)
       let sandboxGDSteps = 7;
-      let sandboxAnimStep = 1;
-      let sandboxPauseUntil = 0;
-      let sandboxRolloutPhase = 0;
       let sandboxTarget = { x: 0.0, y: 0.0 };
       let sandboxNeighbors = [
         { x: -0.58, y: -0.22, vx: 0.35,  vy: 0.12,  label: 'j1' },
@@ -1185,7 +1401,8 @@
           for (let gx = -0.88; gx <= 0.88; gx += 0.04) {
             let sumE = 0;
             for (const nb of neighbors) {
-              sumE += evalPairwisePotential(gx, gy, target, nb);
+              // Optional weight w: a neighbor that is fading in contributes only part of its potential
+              sumE += (nb.w === undefined ? 1 : nb.w) * evalPairwisePotential(gx, gy, target, nb);
             }
             if (sumE < bestE) {
               bestE = sumE;
@@ -1267,25 +1484,34 @@
         return pts;
       }
 
+      // Samples fn over [-1, 1]² at the canvas resolution (row-major)
+      function sampleField(W, H, fn) {
+        const grid = new Float32Array(W * H);
+        for (let py = 0; py < H; py++) {
+          const y = (py / (H - 1)) * 2 - 1;
+          for (let px = 0; px < W; px++) {
+            const x = (px / (W - 1)) * 2 - 1;
+            grid[py * W + px] = fn(x, y);
+          }
+        }
+        return grid;
+      }
+
+      // options.grid: optional precomputed sampleField() of evalFn, to skip re-sampling it
       function renderViridisHeatmap(canvas, evalFn, options = {}) {
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const W = canvas.width;
         const H = canvas.height;
-        const grid = new Float32Array(W * H);
+        const grid = options.grid || sampleField(W, H, evalFn);
 
         let minV = Infinity;
         let maxV = -Infinity;
 
-        for (let py = 0; py < H; py++) {
-          const y = (py / (H - 1)) * 2 - 1;
-          for (let px = 0; px < W; px++) {
-            const x = (px / (W - 1)) * 2 - 1;
-            const v = evalFn(x, y);
-            grid[py * W + px] = v;
-            if (v < minV) minV = v;
-            if (v > maxV) maxV = v;
-          }
+        for (let i = 0; i < grid.length; i++) {
+          const v = grid[i];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
         }
 
         const range = Math.max(1e-5, maxV - minV);
@@ -1527,10 +1753,15 @@
 
         const curX = startX + (endX - startX) * t;
         const curY = startY + (endY - startY) * t;
+        // Optional weight w: neighbors that are fading into the scene are drawn translucent
+        const weightOf = (nb) => (nb.w === undefined ? 1 : nb.w);
 
         neighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
+          ctx.save();
+          ctx.globalAlpha = weightOf(nb);
           drawArrowStopped(ctx, nPx, nPy, curX, curY, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
+          ctx.restore();
         });
 
         ctx.save();
@@ -1560,6 +1791,7 @@
         neighbors.forEach((nb, idx) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
           ctx.save();
+          ctx.globalAlpha = weightOf(nb);
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
           ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
@@ -1788,127 +2020,275 @@
       }
 
       // -------------------------------------------------------------------------
-      // 5. SECTION 1: TRAINING EMERGENCE RENDERER & CONTROLS
+      // 5. SECTION 1: SCROLL-DRIVEN STORYBOARD (1.1 TRAINING → 1.2 INFERENCE → 1.3 ZERO-SHOT)
       // -------------------------------------------------------------------------
-      function renderMode1() {
-        const tEpoch = currentEpoch / 200;
-        const alpha = 1 - Math.pow(1 - tEpoch, 2.2);
-        const trueNext = getTrueNextState(mode1Target, mode1Neighbors);
+      // #sectionCPM is a tall scroll track with one pinned stage inside. The scroll
+      // through the track is split into the segments below. Each number is how many
+      // screens (viewport heights) of scrolling that segment lasts, so a bigger number
+      // makes that part of the animation slower. The track length is their sum.
+      const CPM_SEGMENTS = [
+        ['trainHold', 0.35], // 1.1 pinned at epoch 0
+        ['train',     3.25], // 1.1 epoch 0 → 200
+        ['trainDone', 0.35],
+        ['toInf',     0.50], // training overlays crossfade into the inference ones
+        ['infGD',     2.75], // 1.2 gradient descent
+        ['infRoll',   1.90], // 1.2 predicted motion rollout
+        ['infDone',   0.25],
+        ['toZS',      1.10], // scene morphs into the larger 1.3 composition
+        ['zsGD',      2.75], // 1.3 gradient descent
+        ['zsRoll',    1.90], // 1.3 predicted motion rollout
+        ['zsDone',    0.50]
+      ];
+      const CPM_TOTAL_EPOCHS = 200;
+      // Share of 'toZS' spent fading out the 1.2 overlays before the scene starts to morph
+      const CPM_ZS_FADE = 0.22;
+      const CPM_PAIR_COLUMN_SIZE = 4;
+      const CPM_PAIR_ROW_MAX_PX = 140;
 
-        mode1Neighbors.forEach((nb, idx) => {
-          const pairEvalFn = (x, y) => {
-            const initField = smoothInitialLandscape(x, y, idx + 1);
-            const learned = evalPairwisePotential(x, y, mode1Target, nb);
-            return (1 - alpha) * initField + alpha * learned;
-          };
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const smoothstep = (v) => {
+        const t = clamp01(v);
+        return t * t * (3 - 2 * t);
+      };
 
-          // Render into Section 1 stacked pairwise previews
-          const s1bPairCanvas = document.getElementById(`canvasS1bSumPair${idx + 1}`);
-          if (s1bPairCanvas) {
-            renderPairMiniCanvas(s1bPairCanvas, mode1Target, nb, 'i');
-          }
-          const s1bMiniCanvas = document.getElementById(`canvasS1bSumMini${idx + 1}`);
-          if (s1bMiniCanvas) {
-            renderViridisHeatmap(s1bMiniCanvas, pairEvalFn, {
-              showContours: true,
-              showCenterCross: true
-            });
-          }
-
-          // Render into Section 2 ("Inference with Gradient Descent") stacked pairwise previews
-          const infPairCanvas = document.getElementById(`canvasInfSumPair${idx + 1}`);
-          if (infPairCanvas) {
-            renderPairMiniCanvas(infPairCanvas, mode1Target, nb, 'i');
-          }
-          const infMiniCanvas = document.getElementById(`canvasInfSumMini${idx + 1}`);
-          if (infMiniCanvas) {
-            renderViridisHeatmap(infMiniCanvas, (x, y) => evalPairwisePotential(x, y, mode1Target, nb), {
-              showContours: true,
-              showCenterCross: true
-            });
-          }
-
-          const titleEl = document.getElementById(`s1bPair${idx + 1}StatusTitle`);
-          const descEl = document.getElementById(`s1bPair${idx + 1}StatusDesc`);
-          const nextPhase = alpha < 0.25 ? 'init' : (alpha < 0.7 ? 'mid' : 'done');
-
-          if (titleEl && descEl && descEl.dataset.mathPhase !== nextPhase) {
-            descEl.dataset.mathPhase = nextPhase;
-            if (nextPhase === 'init') {
-              titleEl.textContent = 'Random Initial Weights';
-              descEl.innerHTML = 'Untrained \\( E_\\theta \\) outputs an unaligned random landscape.';
-            } else if (nextPhase === 'mid') {
-              titleEl.textContent = 'Disentangling Force Field...';
-              descEl.textContent = 'Gradient flow aligns potential well away from neighbor.';
-            } else {
-              titleEl.textContent = 'Self-Discovered Potential Well';
-              descEl.innerHTML = `Shared \\( E_\\theta \\) isolates <span class="text-zinc-800 font-semibold">\\( j_${idx + 1} \\)</span>'s interaction without force labels.`;
-            }
-            if (window.renderMathInElement) {
-              renderMathInElement(descEl, {
-                delimiters: [
-                  { left: '$$', right: '$$', display: true },
-                  { left: '\\(', right: '\\)', display: false }
-                ],
-                throwOnError: false
-              });
-            }
-          }
+      // Start and end of each segment as scroll progress through the track (0..1)
+      const cpmSegBounds = {};
+      (function buildCPMSegmentBounds() {
+        const total = CPM_SEGMENTS.reduce((acc, seg) => acc + seg[1], 0);
+        let acc = 0;
+        CPM_SEGMENTS.forEach(([id, screens]) => {
+          cpmSegBounds[id] = { start: acc / total, end: (acc + screens) / total };
+          acc += screens;
         });
+        // The track's scroll distance (see .cpm-track in the stylesheet)
+        const track = document.getElementById('sectionCPM');
+        if (track) track.style.setProperty('--cpm-scroll', `${(total * 100).toFixed(1)}vh`);
+      })();
 
-        const learnedSumFn = (x, y) => mode1Neighbors.reduce(
-          (acc, nb) => acc + evalPairwisePotential(x, y, mode1Target, nb), 0
-        );
-        const noisySumFn = (x, y) => {
-          let sum = 0;
-          mode1Neighbors.forEach((nb, idx) => {
-            const initField = smoothInitialLandscape(x, y, idx + 1);
-            const learned = evalPairwisePotential(x, y, mode1Target, nb);
-            sum += (1 - alpha) * initField + alpha * learned;
-          });
-          return sum;
-        };
-
-        renderSection1b(trueNext, noisySumFn);
-        renderInferenceSection(trueNext, learnedSumFn);
+      // Scroll progress at fraction u of a segment
+      function cpmSegPoint(id, u) {
+        const b = cpmSegBounds[id];
+        return b.start + u * (b.end - b.start);
       }
 
-      function renderSection1b(trueNext, noisySumFn) {
-        const s1bInitialCanvas = document.getElementById('canvasS1bInitial');
-        if (s1bInitialCanvas) {
-          renderInitialSettingCanvas(s1bInitialCanvas, mode1Target, mode1Neighbors, 'i', true);
+      function cpmSegmentAt(p) {
+        for (const [id] of CPM_SEGMENTS) {
+          const b = cpmSegBounds[id];
+          if (p < b.end) return { id, u: clamp01((p - b.start) / (b.end - b.start)) };
         }
+        return { id: CPM_SEGMENTS[CPM_SEGMENTS.length - 1][0], u: 1 };
+      }
 
-        const s1bTotalCanvas = document.getElementById('canvasS1bTotal');
-        if (s1bTotalCanvas) {
-          renderViridisHeatmap(s1bTotalCanvas, noisySumFn, {
-            showContours: true,
-            showCenterCross: true,
-            drawGDPath: true,
-            gdSteps: 16,
-            lr: 0.06,
-            maxStep: 0.07,
-            noiseScale: 0,
-            startX: 0,
-            startY: 0,
-            hideGDDots: true,
-            drawGDArrowhead: true,
-            drawGDDashed: true,
-            trueNextState: trueNext
+      // Scroll progress at which the step title, labels and controls switch to step 0 / 1 / 2
+      const CPM_STEP_STARTS = [0, cpmSegPoint('toInf', 0.5), cpmSegPoint('toZS', CPM_ZS_FADE * 0.5)];
+
+      let cpmProgress = 0;
+      let cpmFrame = null;
+      let cpmRenderQueued = false;
+
+      function cpmTrainView(epoch) {
+        return { kind: 'train', alpha: 1 - Math.pow(1 - epoch / CPM_TOTAL_EPOCHS, 2.2) };
+      }
+
+      // Maps scroll progress to what the stage shows. `view` is what the composed
+      // landscape and motion canvases draw; during a transition `from` is the outgoing
+      // view and `mix` (0..1) how far the crossfade to `view` has progressed.
+      // A GD view's `gdStep` is the position along the descent path: 1 = the noisy start,
+      // n + 1 = after n steps. It is fractional while a step is in progress, so the path
+      // grows continuously with the scroll.
+      function computeCPMFrame(p) {
+        const { id, u } = cpmSegmentAt(p);
+        const gdStepAt = (steps) => 1 + u * steps;
+        const f = { segment: id, step: 0, epoch: CPM_TOTAL_EPOCHS, morph: 0, view: null, from: null, mix: 1 };
+
+        switch (id) {
+          case 'trainHold':
+            f.epoch = 0;
+            f.view = cpmTrainView(0);
+            break;
+          case 'train':
+            f.epoch = Math.round(u * CPM_TOTAL_EPOCHS);
+            f.view = cpmTrainView(f.epoch);
+            break;
+          case 'trainDone':
+            f.view = cpmTrainView(CPM_TOTAL_EPOCHS);
+            break;
+          case 'toInf':
+            f.step = u < 0.5 ? 0 : 1;
+            f.from = cpmTrainView(CPM_TOTAL_EPOCHS);
+            f.view = { kind: 'inf', gdStep: 1, rollout: 0 };
+            f.mix = smoothstep(u);
+            break;
+          case 'infGD':
+            f.step = 1;
+            f.view = { kind: 'inf', gdStep: gdStepAt(infGDSteps), rollout: 0 };
+            break;
+          case 'infRoll':
+            f.step = 1;
+            f.view = { kind: 'inf', gdStep: infGDSteps + 1, rollout: u };
+            break;
+          case 'infDone':
+            f.step = 1;
+            f.view = { kind: 'inf', gdStep: infGDSteps + 1, rollout: 1 };
+            break;
+          case 'toZS':
+            f.step = u < CPM_ZS_FADE * 0.5 ? 1 : 2;
+            f.view = { kind: 'zs', gdStep: 1, rollout: 0 };
+            if (u < CPM_ZS_FADE) {
+              f.from = { kind: 'inf', gdStep: infGDSteps + 1, rollout: 1 };
+              f.mix = smoothstep(u / CPM_ZS_FADE);
+            } else {
+              f.morph = (u - CPM_ZS_FADE) / (1 - CPM_ZS_FADE);
+            }
+            break;
+          case 'zsGD':
+            f.step = 2;
+            f.morph = 1;
+            f.view = { kind: 'zs', gdStep: gdStepAt(sandboxGDSteps), rollout: 0 };
+            break;
+          case 'zsRoll':
+            f.step = 2;
+            f.morph = 1;
+            f.view = { kind: 'zs', gdStep: sandboxGDSteps + 1, rollout: u };
+            break;
+          default: // 'zsDone'
+            f.step = 2;
+            f.morph = 1;
+            f.view = { kind: 'zs', gdStep: sandboxGDSteps + 1, rollout: 1 };
+        }
+        return f;
+      }
+
+      function cpmSceneKey(scene) {
+        const r = (v) => (v || 0).toFixed(4);
+        return `${r(scene.target.x)},${r(scene.target.y)};` + scene.neighbors
+          .map((nb) => `${nb.label}:${r(nb.x)},${r(nb.y)},${r(nb.vx)},${r(nb.vy)},${r(nb.w)}`)
+          .join(';');
+      }
+
+      // Scene at morph m: 0 = the 1.1/1.2 scene, 1 = the 1.3 scene. In between, the old
+      // neighbors fade out in place while the new ones fade in one after another. Each
+      // neighbor carries a weight w that scales both its potential and its opacity, so
+      // the composed landscape blends continuously from one scene to the other.
+      //   scene.neighbors: every neighbor currently contributing (with its weight)
+      //   scene.rows:      one entry per row of the pairwise stack; row k crossfades from
+      //                    old neighbor k (`from`) to new neighbor k (`to`) by `mix`
+      function getCPMScene(morph) {
+        let scene;
+        if (morph <= 0 || morph >= 1) {
+          const settled = morph <= 0
+            ? { target: mode1Target, list: mode1Neighbors }
+            : { target: sandboxTarget, list: sandboxNeighbors };
+          const neighbors = settled.list.map((nb) => ({ ...nb, w: 1 }));
+          scene = {
+            target: settled.target,
+            neighbors,
+            rows: neighbors.map((nb) => ({ label: nb.label, w: 1, from: null, to: nb, mix: 1 }))
+          };
+        } else {
+          const e = smoothstep(morph);
+          const count = sandboxNeighbors.length;
+          const outgoing = mode1Neighbors.map((nb) => ({ ...nb, w: 1 - smoothstep(morph / 0.6) }));
+          const incoming = sandboxNeighbors.map((nb, k) => {
+            const start = 0.15 + 0.35 * (count > 1 ? k / (count - 1) : 0);
+            return { ...nb, w: smoothstep((morph - start) / 0.5) };
           });
+          const rows = [];
+          for (let k = 0; k < Math.max(outgoing.length, incoming.length); k++) {
+            const from = outgoing[k] || null;
+            const to = incoming[k] || null;
+            rows.push({
+              label: (to || from).label,
+              w: from && to ? 1 : (to || from).w,
+              from,
+              to,
+              mix: from && to ? to.w / Math.max(1e-6, from.w + to.w) : (to ? 1 : 0)
+            });
+          }
+          scene = {
+            target: {
+              x: mode1Target.x + (sandboxTarget.x - mode1Target.x) * e,
+              y: mode1Target.y + (sandboxTarget.y - mode1Target.y) * e
+            },
+            neighbors: outgoing.concat(incoming).filter((nb) => nb.w > 0),
+            rows
+          };
         }
+        scene.key = cpmSceneKey(scene);
+        return scene;
+      }
 
-        const s1bMotionCanvas = document.getElementById('canvasS1bMotion');
-        if (s1bMotionCanvas) {
-          renderStaticStateDiagram(
-            s1bMotionCanvas,
-            mode1Target,
-            mode1Neighbors,
-            trueNext,
-            'i',
-            'Ground Truth Motion'
-          );
-        }
+      // Everything derived from the scene alone, cached until the scene changes
+      let cpmSceneData = { key: null };
+      function getCPMSceneData(scene) {
+        if (cpmSceneData.key === scene.key) return cpmSceneData;
+        const sumFn = (x, y) => scene.neighbors.reduce(
+          (acc, nb) => acc + nb.w * evalPairwisePotential(x, y, scene.target, nb), 0
+        );
+        const initSumFn = (x, y) => scene.neighbors.reduce(
+          (acc, nb, idx) => acc + nb.w * smoothInitialLandscape(x, y, idx + 1), 0
+        );
+        const trueNext = getTrueNextState(scene.target, scene.neighbors);
+        const grids = {};
+        const gdPaths = {};
+        cpmSceneData = {
+          key: scene.key,
+          sumFn,
+          initSumFn,
+          trueNext,
+          grid(name, W, H, fn) {
+            const k = `${name}:${W}x${H}`;
+            if (!grids[k]) grids[k] = sampleField(W, H, fn);
+            return grids[k];
+          },
+          gdPoints(kind) {
+            const k = `${kind}:${kind === 'inf' ? infGDSteps : sandboxGDSteps}`;
+            if (!gdPaths[k]) {
+              const opts = kind === 'inf' ? getInfGDOptions(trueNext) : getSandboxGDOptions(trueNext);
+              gdPaths[k] = computeGDPathPoints(sumFn, opts);
+            }
+            return gdPaths[k];
+          }
+        };
+        return cpmSceneData;
+      }
+
+      function getInfGDOptions(trueNext) {
+        return {
+          showContours: true,
+          showCenterCross: true,
+          drawGDPath: true,
+          fixedStepSize: false,
+          gdSteps: infGDSteps,
+          lr: 0.06,
+          maxStep: 0.42,
+          noiseScale: 0.045,
+          momentum: 0.10,
+          startX: 0.20,
+          startY: -0.70,
+          initVx: 0.90,
+          initVy: 0.0,
+          trueNextState: trueNext
+        };
+      }
+
+      function getSandboxGDOptions(trueNext) {
+        return {
+          showContours: true,
+          showCenterCross: true,
+          drawGDPath: true,
+          fixedStepSize: false,
+          gdSteps: sandboxGDSteps,
+          lr: 0.06,
+          maxStep: 0.42,
+          noiseScale: 0.045,
+          momentum: 0.30,
+          startX: -0.68,
+          startY: -0.16,
+          initVx: 0.0,
+          initVy: -1.00,
+          trueNextState: trueNext
+        };
       }
 
       function renderInitialSettingCanvas(canvas, target, neighbors, targetLabel = 'i', showDragHint = false) {
@@ -1930,10 +2310,14 @@
 
         const toPx = (nx, ny) => [(nx * 0.42 + 0.5) * W, (ny * 0.42 + 0.5) * H];
         const [tPx, tPy] = toPx(target.x, target.y);
+        const weightOf = (nb) => (nb.w === undefined ? 1 : nb.w);
 
         neighbors.forEach((nb) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
+          ctx.save();
+          ctx.globalAlpha = weightOf(nb);
           drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
+          ctx.restore();
         });
 
         ctx.save();
@@ -1954,6 +2338,7 @@
         neighbors.forEach((nb, idx) => {
           const [nPx, nPy] = toPx(nb.x, nb.y);
           ctx.save();
+          ctx.globalAlpha = weightOf(nb);
           ctx.fillStyle = '#52525b';
           ctx.beginPath();
           ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
@@ -1981,309 +2366,402 @@
         });
       }
 
-      function getInfGDOptions(trueNext) {
+      // Composed landscape Σ_j E_θ(y) for one view: the training view blends the random
+      // initial landscape into the learned one, the GD views draw the descent path so far.
+      function drawCPMTotal(canvas, scene, view) {
+        const data = getCPMSceneData(scene);
+        const W = canvas.width;
+        const H = canvas.height;
+        const learnedGrid = data.grid('sum', W, H, data.sumFn);
+
+        if (view.kind === 'train') {
+          const a = view.alpha;
+          let grid = learnedGrid;
+          let fieldFn = data.sumFn;
+          if (a < 1) {
+            const initGrid = data.grid('initSum', W, H, data.initSumFn);
+            grid = new Float32Array(W * H);
+            for (let i = 0; i < grid.length; i++) {
+              grid[i] = (1 - a) * initGrid[i] + a * learnedGrid[i];
+            }
+            fieldFn = (x, y) => (1 - a) * data.initSumFn(x, y) + a * data.sumFn(x, y);
+          }
+          renderViridisHeatmap(canvas, fieldFn, {
+            grid,
+            showContours: true,
+            showCenterCross: true,
+            drawGDPath: true,
+            gdSteps: 16,
+            lr: 0.06,
+            maxStep: 0.07,
+            noiseScale: 0,
+            startX: 0,
+            startY: 0,
+            hideGDDots: true,
+            drawGDArrowhead: true,
+            drawGDDashed: true,
+            trueNextState: data.trueNext
+          });
+          return;
+        }
+
+        const gdOpts = view.kind === 'inf' ? getInfGDOptions(data.trueNext) : getSandboxGDOptions(data.trueNext);
+        renderViridisHeatmap(canvas, data.sumFn, {
+          ...gdOpts,
+          grid: learnedGrid,
+          gdPoints: cpmGDPathUpTo(data.gdPoints(view.kind), view.gdStep)
+        });
+      }
+
+      // Descent path up to position `pos` (1 = just the start point, n + 1 = after n
+      // steps). A fractional position ends partway along the step in progress.
+      function cpmGDPathUpTo(pts, pos) {
+        const t = Math.max(0, Math.min(pts.length - 1, pos - 1));
+        const done = Math.floor(t);
+        const frac = t - done;
+        const path = pts.slice(0, done + 1);
+        if (frac > 1e-6 && done + 1 < pts.length) {
+          const [ax, ay] = pts[done];
+          const [bx, by] = pts[done + 1];
+          path.push([ax + (bx - ax) * frac, ay + (by - ay) * frac]);
+        }
+        return path;
+      }
+
+      // Rightmost canvas: ground-truth motion while training, otherwise the predicted
+      // motion toward the current gradient descent iterate.
+      function drawCPMMotion(canvas, scene, view) {
+        const data = getCPMSceneData(scene);
+        if (view.kind === 'train') {
+          renderStaticStateDiagram(canvas, scene.target, scene.neighbors, data.trueNext, 'i', 'Ground Truth Motion');
+          return;
+        }
+        const path = cpmGDPathUpTo(data.gdPoints(view.kind), view.gdStep);
+        const cur = path[path.length - 1];
+        // renderPredictedMotionCanvas eases the ball over phase 0.15 → 0.80
+        renderPredictedMotionCanvas(
+          canvas,
+          scene.target,
+          scene.neighbors,
+          { x: cur[0], y: cur[1] },
+          'i',
+          0.15 + 0.65 * view.rollout,
+          1.0
+        );
+      }
+
+      // Offscreen canvases for crossfades, one pair per canvas size
+      const cpmScratch = {};
+      function getCPMScratchCanvas(name, like) {
+        const key = `${name}:${like.width}x${like.height}`;
+        if (!cpmScratch[key]) {
+          cpmScratch[key] = document.createElement('canvas');
+          cpmScratch[key].width = like.width;
+          cpmScratch[key].height = like.height;
+        }
+        return cpmScratch[key];
+      }
+
+      // Draws `drawTo` on the canvas, crossfaded with `drawFrom` while mix < 1
+      function drawCPMCrossfade(canvas, mix, drawFrom, drawTo) {
+        if (mix >= 1) {
+          drawTo(canvas);
+          return;
+        }
+        const fromCanvas = getCPMScratchCanvas('from', canvas);
+        const toCanvas = getCPMScratchCanvas('to', canvas);
+        drawFrom(fromCanvas);
+        drawTo(toCanvas);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1 - mix;
+        ctx.drawImage(fromCanvas, 0, 0);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = mix;
+        ctx.drawImage(toCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      // Skips the draw when the canvas already shows this signature
+      function cpmDraw(canvas, signature, drawFn) {
+        if (!canvas || canvas._cpmSignature === signature) return;
+        canvas._cpmSignature = signature;
+        drawFn(canvas);
+      }
+
+      function cpmViewKey(view, forMotion) {
+        if (!view) return '-';
+        if (view.kind === 'train') return forMotion ? 'train' : `train:${view.alpha.toFixed(4)}`;
+        const steps = view.kind === 'inf' ? infGDSteps : sandboxGDSteps;
+        return `${view.kind}:${steps}:${view.gdStep.toFixed(4)}` + (forMotion ? `:${view.rollout.toFixed(4)}` : '');
+      }
+
+      // Pairwise stack: one row (isolated pair → its potential) per neighbor, in columns
+      // of CPM_PAIR_COLUMN_SIZE. Rows are added and removed in place so that scrolling
+      // never rebuilds the rows that stay.
+      const cpmPairRows = [];
+
+      function addCPMPairRow(stackEl) {
+        const idx = cpmPairRows.length;
+        const colIdx = Math.floor(idx / CPM_PAIR_COLUMN_SIZE);
+        const plusHtml = '<span class="text-sm mono-math font-extrabold text-red-600 leading-none">+</span>';
+        let colEl = stackEl.children[colIdx];
+        if (!colEl) {
+          colEl = document.createElement('div');
+          colEl.className = 'flex items-center gap-2';
+          colEl.innerHTML = `${colIdx > 0 ? plusHtml : ''}<div data-role="rows" class="flex flex-col items-center"></div>`;
+          stackEl.appendChild(colEl);
+        }
+        const rowsEl = colEl.querySelector('[data-role="rows"]');
+        const miniClass = 'w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[90px] xl:h-[90px] rounded-xl border border-zinc-300 shadow-sm shrink-0';
+
+        const el = document.createElement('div');
+        el.className = 'flex flex-col items-center';
+        el.innerHTML = `
+          ${rowsEl.children.length > 0 ? `<div class="py-1.5 leading-none">${plusHtml}</div>` : ''}
+          <div class="flex flex-col items-center max-w-[220px] text-center">
+            <div class="flex items-center gap-1.5">
+              <canvas data-role="pair" width="90" height="90" class="${miniClass} bg-white"></canvas>
+              <span class="text-xs text-zinc-400 font-bold leading-none">→</span>
+              <canvas data-role="mini" width="90" height="90" class="${miniClass}"></canvas>
+            </div>
+            <span data-role="label" class="text-[10px] text-zinc-600 leading-tight whitespace-nowrap mt-1"></span>
+            <div class="cpm-pair-status">
+              <div data-role="statusTitle" class="text-[10px] font-semibold text-red-700 mt-0.5 leading-tight"></div>
+              <p data-role="statusDesc" class="text-[9.5px] text-zinc-500 leading-snug mt-0.5"></p>
+            </div>
+          </div>
+        `;
+        rowsEl.appendChild(el);
+
+        const role = (name) => el.querySelector(`[data-role="${name}"]`);
+        cpmPairRows.push({
+          el,
+          colEl,
+          pairCanvas: role('pair'),
+          miniCanvas: role('mini'),
+          labelEl: role('label'),
+          statusTitleEl: role('statusTitle'),
+          statusDescEl: role('statusDesc'),
+          label: null,
+          statusPhase: null
+        });
+      }
+
+      function removeCPMPairRow() {
+        const row = cpmPairRows.pop();
+        row.el.remove();
+        if (!row.colEl.querySelector('[data-role="rows"]').children.length) row.colEl.remove();
+      }
+
+      function setCPMPairRowLabel(row, label) {
+        if (row.label === label) return;
+        row.label = label;
+        row.pairCanvas.title = `Isolated pair (i, ${label})`;
+        const subLabel = label.startsWith('j') && label.length > 1 ? `j_${label.slice(1)}` : label;
+        const texExpr = `E_\\theta(y, x_i, x_{${subLabel}})`;
+        if (window.katex && typeof window.katex.render === 'function') {
+          window.katex.render(texExpr, row.labelEl, { throwOnError: false });
+        } else {
+          row.labelEl.textContent = `\\( ${texExpr} \\)`;
+        }
+      }
+
+      // 1.1 only: caption under each pairwise potential describing how far training is
+      function setCPMPairRowStatus(row, idx, alpha) {
+        const phase = alpha < 0.25 ? 'init' : (alpha < 0.7 ? 'mid' : 'done');
+        if (row.statusPhase === phase) return;
+        row.statusPhase = phase;
+        const titleEl = row.statusTitleEl;
+        const descEl = row.statusDescEl;
+        if (phase === 'init') {
+          titleEl.textContent = 'Random Initial Weights';
+          descEl.innerHTML = 'Untrained \\( E_\\theta \\) outputs an unaligned random landscape.';
+        } else if (phase === 'mid') {
+          titleEl.textContent = 'Disentangling Force Field...';
+          descEl.textContent = 'Gradient flow aligns potential well away from neighbor.';
+        } else {
+          titleEl.textContent = 'Self-Discovered Potential Well';
+          descEl.innerHTML = `Shared \\( E_\\theta \\) isolates <span class="text-zinc-800 font-semibold">\\( j_${idx + 1} \\)</span>'s interaction without force labels.`;
+        }
+        if (window.renderMathInElement) {
+          renderMathInElement(descEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      function syncCPMPairStack(scene, alpha, isTraining) {
+        const stackEl = document.getElementById('cpmPairStack');
+        if (!stackEl) return;
+        while (cpmPairRows.length > scene.rows.length) removeCPMPairRow();
+        while (cpmPairRows.length < scene.rows.length) addCPMPairRow(stackEl);
+
+        const r = (v) => (v || 0).toFixed(4);
+        const nbKey = (nb) => (nb ? `${r(nb.x)},${r(nb.y)},${r(nb.vx)},${r(nb.vy)}` : '-');
+        scene.rows.forEach((rowSpec, idx) => {
+          const row = cpmPairRows[idx];
+          const { from, to, mix } = rowSpec;
+          setCPMPairRowLabel(row, rowSpec.label);
+          if (isTraining) setCPMPairRowStatus(row, idx, alpha);
+
+          // Rows of neighbors that are still fading in (or out) grow with their weight
+          if (rowSpec.w < 1) {
+            row.el.style.opacity = rowSpec.w.toFixed(3);
+            row.el.style.maxHeight = `${(rowSpec.w * CPM_PAIR_ROW_MAX_PX).toFixed(1)}px`;
+            row.el.style.overflow = 'hidden';
+          } else if (row.el.style.maxHeight) {
+            row.el.style.opacity = '';
+            row.el.style.maxHeight = '';
+            row.el.style.overflow = '';
+          }
+
+          const pairKey = `${r(scene.target.x)},${r(scene.target.y)}|${nbKey(from)}|${nbKey(to)}|${mix.toFixed(4)}`;
+          cpmDraw(row.pairCanvas, pairKey, (c) => {
+            if (from && to) {
+              drawCPMCrossfade(
+                c,
+                mix,
+                (t) => renderPairMiniCanvas(t, scene.target, from, 'i'),
+                (t) => renderPairMiniCanvas(t, scene.target, to, 'i')
+              );
+            } else {
+              renderPairMiniCanvas(c, scene.target, to || from, 'i');
+            }
+          });
+          cpmDraw(row.miniCanvas, `${pairKey}|${alpha.toFixed(4)}`, (c) => {
+            const learnedFn = from && to
+              ? (x, y) => (1 - mix) * evalPairwisePotential(x, y, scene.target, from)
+                + mix * evalPairwisePotential(x, y, scene.target, to)
+              : (x, y) => evalPairwisePotential(x, y, scene.target, to || from);
+            const pairFn = alpha >= 1
+              ? learnedFn
+              : (x, y) => (1 - alpha) * smoothInitialLandscape(x, y, idx + 1) + alpha * learnedFn(x, y);
+            renderViridisHeatmap(c, pairFn, { showContours: true, showCenterCross: true });
+          });
+        });
+      }
+
+      function syncCPMStepUI(stage, f) {
+        if (stage.dataset.step !== String(f.step)) stage.dataset.step = String(f.step);
+
+        const stepEnds = [CPM_STEP_STARTS[1], CPM_STEP_STARTS[2], 1];
+        document.querySelectorAll('#cpmStepper .cpm-step-btn').forEach((btn, i) => {
+          const isActive = i === f.step;
+          btn.classList.toggle('is-active', isActive);
+          if (isActive) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+          const filled = clamp01((cpmProgress - CPM_STEP_STARTS[i]) / (stepEnds[i] - CPM_STEP_STARTS[i]));
+          btn.querySelector('.cpm-step-fill').style.transform = `scaleX(${filled.toFixed(4)})`;
+        });
+
+        const sliderEl = document.getElementById('epochSlider1b');
+        const valEl = document.getElementById('epochValueLabel1b');
+        if (sliderEl && Number(sliderEl.value) !== f.epoch) sliderEl.value = f.epoch;
+        if (valEl) valEl.textContent = f.epoch;
+      }
+
+      function renderCPM() {
+        const stage = document.getElementById('cpmStage');
+        if (!stage) return;
+        const f = computeCPMFrame(cpmProgress);
+        cpmFrame = f;
+        const scene = getCPMScene(f.morph);
+        const mix = f.from ? f.mix : 1;
+
+        syncCPMStepUI(stage, f);
+
+        // Neighbors can be dragged except while the scene is morphing
+        const isSettled = f.morph <= 0 || f.morph >= 1;
+        cpmDraw(document.getElementById('canvasCPMScene'), `${scene.key}|${isSettled}`, (c) => {
+          renderInitialSettingCanvas(c, scene.target, scene.neighbors, 'i', isSettled);
+        });
+
+        syncCPMPairStack(scene, f.view.kind === 'train' ? f.view.alpha : 1, f.step === 0);
+
+        const viewsKey = (forMotion) => `${scene.key}|${cpmViewKey(f.from, forMotion)}|${cpmViewKey(f.view, forMotion)}|${mix.toFixed(4)}`;
+        cpmDraw(document.getElementById('canvasCPMTotal'), viewsKey(false), (c) => {
+          drawCPMCrossfade(c, mix, (t) => drawCPMTotal(t, scene, f.from), (t) => drawCPMTotal(t, scene, f.view));
+        });
+        cpmDraw(document.getElementById('canvasCPMMotion'), viewsKey(true), (c) => {
+          drawCPMCrossfade(c, mix, (t) => drawCPMMotion(t, scene, f.from), (t) => drawCPMMotion(t, scene, f.view));
+        });
+      }
+
+      function requestCPMRender() {
+        if (cpmRenderQueued) return;
+        cpmRenderQueued = true;
+        requestAnimationFrame(() => {
+          cpmRenderQueued = false;
+          renderCPM();
+        });
+      }
+
+      // -------------------------------------------------------------------------
+      // 6. SECTION 1: SCROLL TRACKING, LAYOUT FITTING & CONTROLS
+      // -------------------------------------------------------------------------
+      // Document offset where the stage gets pinned, and the scroll distance it stays pinned for
+      function getCPMScrollRange() {
+        const track = document.getElementById('sectionCPM');
+        const stage = document.getElementById('cpmStage');
         return {
-          showContours: true,
-          showCenterCross: true,
-          drawGDPath: true,
-          fixedStepSize: false,
-          gdSteps: infGDSteps,
-          lr: 0.06,
-          maxStep: 0.42,
-          noiseScale: 0.045,
-          momentum: 0.10,
-          startX: 0.20,
-          startY: -0.70,
-          initVx: 0.90,
-          initVy: 0.0,
-          trueNextState: trueNext
+          top: track.getBoundingClientRect().top + window.scrollY,
+          length: Math.max(1, track.offsetHeight - stage.offsetHeight)
         };
       }
 
-      function renderInferenceSection(trueNext, learnedSumFn) {
-        const infInitialCanvas = document.getElementById('canvasInfInitial');
-        if (infInitialCanvas) {
-          renderInitialSettingCanvas(infInitialCanvas, mode1Target, mode1Neighbors, 'i');
-        }
+      function updateCPMProgress() {
+        const { top, length } = getCPMScrollRange();
+        const p = clamp01((window.scrollY - top) / length);
+        if (p === cpmProgress) return;
+        cpmProgress = p;
+        requestCPMRender();
+      }
 
-        const gdOpts = getInfGDOptions(trueNext);
-        const gdPts = computeGDPathPoints(learnedSumFn, gdOpts);
-        const curIdx = Math.min(gdPts.length - 1, Math.max(0, infAnimStep - 1));
-        const gdCur = gdPts[curIdx];
-        const gdMinState = { x: gdCur[0], y: gdCur[1] };
+      function scrollToCPMProgress(p, smooth) {
+        const { top, length } = getCPMScrollRange();
+        window.scrollTo({ top: top + clamp01(p) * length, behavior: smooth ? 'smooth' : 'instant' });
+      }
 
-        const infTotalCanvas = document.getElementById('canvasInfTotal');
-        if (infTotalCanvas) {
-          renderViridisHeatmap(infTotalCanvas, learnedSumFn, {
-            ...gdOpts,
-            gdPoints: gdPts,
-            gdDrawLimit: infAnimStep
-          });
-        }
+      function goToCPMStep(step) {
+        const targets = [0, cpmSegBounds.infGD.start, cpmSegBounds.zsGD.start];
+        scrollToCPMProgress(targets[step] || 0, true);
+      }
 
-        const infMotionCanvas = document.getElementById('canvasInfMotion');
-        if (infMotionCanvas) {
-          renderPredictedMotionCanvas(
-            infMotionCanvas,
-            mode1Target,
-            mode1Neighbors,
-            gdMinState,
-            'i',
-            infRolloutPhase,
-            1.0
-          );
-        }
+      // The pinned stage is exactly one viewport tall, so the diagram is scaled down
+      // whenever it would not fit its area (short windows, phones, many neighbors in 1.3).
+      function fitCPMDiagram() {
+        const outer = document.getElementById('cpmFitOuter');
+        const inner = document.getElementById('cpmFitInner');
+        if (!outer || !inner) return;
+        const naturalH = inner.offsetHeight;
+        const naturalW = inner.offsetWidth;
+        if (!naturalH || !naturalW) return;
+
+        const scale = Math.max(0.3, Math.min(1, outer.clientHeight / naturalH, outer.clientWidth / naturalW));
+        inner.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : '';
+      }
+
+      // The epoch slider scrubs training by moving the page to the matching scroll position
+      function onEpochSliderInput(val) {
+        scrollToCPMProgress(cpmSegPoint('train', parseInt(val, 10) / CPM_TOTAL_EPOCHS), false);
       }
 
       function updateInfGDSteps(val) {
         infGDSteps = parseInt(val, 10);
-        infAnimStep = infGDSteps + 1;
-        infPauseUntil = performance.now() + 1800;
         document.getElementById('infStepsValue').textContent = `S = ${infGDSteps}`;
-        renderMode1();
+        requestCPMRender();
       }
 
-      function syncEpochUI() {
-        const icon = isPlayingEpoch ? '⏸' : '▶';
-        const label = isPlayingEpoch ? 'Pause Training' : 'Resume Training';
-        ['', '1b'].forEach((suffix) => {
-          const iconEl = document.getElementById(`playIcon${suffix}`);
-          const labelEl = document.getElementById(`playLabel${suffix}`);
-          const sliderEl = document.getElementById(`epochSlider${suffix}`);
-          const valEl = document.getElementById(`epochValueLabel${suffix}`);
-          if (iconEl) iconEl.textContent = icon;
-          if (labelEl) labelEl.textContent = label;
-          if (sliderEl) sliderEl.value = currentEpoch;
-          if (valEl) valEl.textContent = currentEpoch;
-        });
-      }
-
-      function togglePlayEpoch() {
-        isPlayingEpoch = !isPlayingEpoch;
-        syncEpochUI();
-      }
-
-      function resetEpoch() {
-        currentEpoch = 0;
-        epochPauseUntil = 0;
-        syncEpochUI();
-        renderMode1();
-      }
-
-      function onEpochSliderInput(val) {
-        currentEpoch = parseInt(val, 10);
-        epochPauseUntil = 0;
-        if (isPlayingEpoch) {
-          isPlayingEpoch = false;
-        }
-        syncEpochUI();
-        renderMode1();
-      }
-
-      // -------------------------------------------------------------------------
-      // 6. SECTION 3: INTERACTIVE COMPOSITION SANDBOX (FIG. 5)
-      // -------------------------------------------------------------------------
-      function getSandboxGDOptions(trueNext) {
-        return {
-          showContours: true,
-          showCenterCross: true,
-          drawGDPath: true,
-          fixedStepSize: false,
-          gdSteps: sandboxGDSteps,
-          lr: 0.06,
-          maxStep: 0.42,
-          noiseScale: 0.045,
-          momentum: 0.30,
-          startX: -0.68,
-          startY: -0.16,
-          initVx: 0.0,
-          initVy: -1.00,
-          trueNextState: trueNext
-        };
-      }
-
-      function renderSandboxGDOnly(precomputedNext) {
-        const next = precomputedNext || getTrueNextState(sandboxTarget, sandboxNeighbors);
-        const totalCanvas = document.getElementById('canvasSandboxTotal');
-        const totalEvalFn = (x, y) => sandboxNeighbors.reduce(
-          (acc, nb) => acc + evalPairwisePotential(x, y, sandboxTarget, nb), 0
-        );
-        const sandboxGDOpts = getSandboxGDOptions(next);
-        const sandboxGDPts = computeGDPathPoints(totalEvalFn, sandboxGDOpts);
-        const curIdx = Math.min(sandboxGDPts.length - 1, Math.max(0, sandboxAnimStep - 1));
-        const sandboxGDCur = sandboxGDPts[curIdx];
-        const sandboxGDMin = { x: sandboxGDCur[0], y: sandboxGDCur[1] };
-
-        renderViridisHeatmap(totalCanvas, totalEvalFn, {
-          ...sandboxGDOpts,
-          gdPoints: sandboxGDPts,
-          gdDrawLimit: sandboxAnimStep
-        });
-        return sandboxGDMin;
-      }
-
-      function renderSandbox() {
-        const next = getTrueNextState(sandboxTarget, sandboxNeighbors);
-
-        // 1. Render Interactive Scene Canvas
-        const sceneCanvas = document.getElementById('canvasSandboxScene');
-        const ctx = sceneCanvas.getContext('2d');
-        const W = sceneCanvas.width;
-        const H = sceneCanvas.height;
-        ctx.clearRect(0, 0, W, H);
-
-        ctx.strokeStyle = '#e4e4e7';
-        ctx.lineWidth = 1;
-        const stepPx = W / 5;
-        for (let g = stepPx; g < W; g += stepPx) {
-          ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, H); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(W, g); ctx.stroke();
-        }
-
-        const toPx = (nx, ny) => [(nx * 0.42 + 0.5) * W, (ny * 0.42 + 0.5) * H];
-        const [tPx, tPy] = toPx(sandboxTarget.x, sandboxTarget.y);
-
-        // Interaction arrows
-        sandboxNeighbors.forEach((nb) => {
-          const [nPx, nPy] = toPx(nb.x, nb.y);
-          drawArrowStopped(ctx, nPx, nPy, tPx, tPy, 12.5, 'rgba(113, 113, 122, 0.55)', 1.9, 8.5);
-        });
-
-        // Target ball p1
-        ctx.save();
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.arc(tPx, tPy, 10 * (W / 176), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `bold ${(9.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('i', tPx, tPy);
-        ctx.restore();
-
-        // Neighbor balls
-        sandboxNeighbors.forEach((nb, idx) => {
-          const [nPx, nPy] = toPx(nb.x, nb.y);
-          ctx.save();
-          ctx.fillStyle = '#52525b';
-          ctx.beginPath();
-          ctx.arc(nPx, nPy, 9 * (W / 176), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `bold ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(nb.label, nPx, nPy);
-          if (idx === 0) {
-            ctx.fillStyle = '#71717a';
-            ctx.font = `600 ${(8.5 * (W / 176)).toFixed(1)}px Inter, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'top';
-            const hintY = nPy > H - 24 ? nPy - 20 : nPy + 12;
-            const hintX = Math.max(22, Math.min(W - 22, nPx));
-            ctx.fillText('Drag me!', hintX, hintY);
-          }
-          ctx.restore();
-        });
-
-        // 2. Render Stacked Pairwise Mini-Landscapes to the left of GD on Σ_j E_θ(y)
-        const miniStackEl = document.getElementById('sandboxMiniSumStack');
-        if (miniStackEl) {
-          miniStackEl.innerHTML = '';
-          const miniSize = 90;
-
-          sandboxNeighbors.forEach((nb, idx) => {
-            if (idx > 0) {
-              const plusSpan = document.createElement('span');
-              plusSpan.className = 'text-sm mono-math font-extrabold text-red-600 leading-none';
-              plusSpan.textContent = '+';
-              miniStackEl.appendChild(plusSpan);
-            }
-
-            const itemWrap = document.createElement('div');
-            itemWrap.className = 'flex flex-col items-center';
-
-            const pairRow = document.createElement('div');
-            pairRow.className = 'flex items-center gap-1.5';
-
-            const pc = document.createElement('canvas');
-            pc.width = miniSize;
-            pc.height = miniSize;
-            pc.className = 'w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[88px] xl:h-[88px] rounded-xl border border-zinc-300 bg-white shadow-sm shrink-0';
-            pc.title = `Isolated pair (i, ${nb.label})`;
-
-            const arrowEl = document.createElement('span');
-            arrowEl.className = 'text-xs text-zinc-400 font-bold leading-none';
-            arrowEl.textContent = '→';
-
-            const mc = document.createElement('canvas');
-            mc.width = miniSize;
-            mc.height = miniSize;
-            mc.className = 'w-[70px] h-[70px] lg:w-[80px] lg:h-[80px] xl:w-[88px] xl:h-[88px] rounded-xl border border-zinc-300 shadow-sm shrink-0';
-
-            pairRow.appendChild(pc);
-            pairRow.appendChild(arrowEl);
-            pairRow.appendChild(mc);
-
-            const mLbl = document.createElement('span');
-            mLbl.className = 'text-[10px] text-zinc-600 leading-tight whitespace-nowrap mt-1';
-            const subLabel = nb.label.startsWith('j') && nb.label.length > 1
-              ? `j_${nb.label.slice(1)}`
-              : nb.label;
-            const texExpr = `E_\\theta(y, x_i, x_{${subLabel}})`;
-            if (window.katex && typeof window.katex.render === 'function') {
-              window.katex.render(texExpr, mLbl, { throwOnError: false });
-            } else {
-              mLbl.textContent = `\\( ${texExpr} \\)`;
-            }
-
-            itemWrap.appendChild(pairRow);
-            itemWrap.appendChild(mLbl);
-            miniStackEl.appendChild(itemWrap);
-
-            renderPairMiniCanvas(pc, sandboxTarget, nb, 'i');
-            renderViridisHeatmap(mc, (x, y) => evalPairwisePotential(x, y, sandboxTarget, nb), {
-              showContours: true,
-              showCenterCross: true
-            });
-          });
-        }
-
-        // 3. Render Composed Total Potential & Gradient Descent Path
-        const sandboxGDMin = renderSandboxGDOnly(next);
-
-        // 4. Render Animated Motion Preview (pointing toward GD minimum)
-        renderSandboxMotionOnly(sandboxGDMin);
-      }
-
-      function renderSandboxMotionOnly(precomputedGDMin) {
-        let gdMin = precomputedGDMin;
-        if (!gdMin) {
-          const totalEvalFn = (x, y) => sandboxNeighbors.reduce(
-            (acc, nb) => acc + evalPairwisePotential(x, y, sandboxTarget, nb), 0
-          );
-          const pts = computeGDPathPoints(totalEvalFn, getSandboxGDOptions(null));
-          const curIdx = Math.min(pts.length - 1, Math.max(0, sandboxAnimStep - 1));
-          const cur = pts[curIdx];
-          gdMin = { x: cur[0], y: cur[1] };
-        }
-        renderPredictedMotionCanvas(
-          document.getElementById('canvasSandboxMotion'),
-          sandboxTarget,
-          sandboxNeighbors,
-          gdMin,
-          'i',
-          sandboxRolloutPhase,
-          1.0
-        );
+      function updateSandboxGDSteps(val) {
+        sandboxGDSteps = parseInt(val, 10);
+        document.getElementById('sandboxStepsValue').textContent = `S = ${sandboxGDSteps}`;
+        requestCPMRender();
       }
 
       function changeSandboxParticleCount(delta) {
@@ -2302,17 +2780,17 @@
         while (sandboxNeighbors.length > nextCount) {
           sandboxNeighbors.pop();
         }
-        const tag = nextCount <= 2 ? 'In-Distrtibution' : 'OOD Zero-Shot';
+        const tag = nextCount <= 2 ? 'In-Distribution' : 'OOD Zero-Shot';
         document.getElementById('sandboxCountLabel').textContent = `${nextCount} Neighbor${nextCount > 1 ? 's' : ''} (${tag})`;
-        renderSandbox();
+        requestCPMRender();
       }
 
-      function updateSandboxGDSteps(val) {
-        sandboxGDSteps = parseInt(val, 10);
-        sandboxAnimStep = sandboxGDSteps + 1;
-        sandboxPauseUntil = performance.now() + 1800;
-        document.getElementById('sandboxStepsValue').textContent = `S = ${sandboxGDSteps}`;
-        renderSandbox();
+      // Neighbors that can be dragged right now (none while the scene is morphing)
+      function getCPMDraggableNeighbors() {
+        const morph = cpmFrame ? cpmFrame.morph : 0;
+        if (morph <= 0) return mode1Neighbors;
+        if (morph >= 1) return sandboxNeighbors;
+        return [];
       }
 
       // -------------------------------------------------------------------------
@@ -2379,7 +2857,122 @@
       }
 
       // -------------------------------------------------------------------------
-      // 7. INITIALIZATION & ANIMATION LOOP
+      // 8. CONTENTS INDEX
+      // -------------------------------------------------------------------------
+      // Opens or closes the slide-in panel used below the xl breakpoint
+      function togglePageToc(open) {
+        const nav = document.getElementById('pageToc');
+        const toggle = document.getElementById('tocToggle');
+        if (!nav || !toggle) return;
+        const isOpen = open === undefined ? !nav.classList.contains('is-open') : open;
+        nav.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      // Below the xl breakpoint the tab that opens the panel only shows from section 1 onwards
+      // (on wide screens the sidebar itself starts there, see .toc-layout in the stylesheet)
+      function updatePageTocToggle() {
+        const toggle = document.getElementById('tocToggle');
+        const firstSection = document.getElementById('sectionCPM');
+        if (!toggle || !firstSection) return;
+        const isAvailable = firstSection.getBoundingClientRect().top <= window.innerHeight * 0.4;
+        toggle.classList.toggle('is-available', isAvailable);
+        if (!isAvailable) togglePageToc(false);
+      }
+
+      // Entry the reader last clicked, until they scroll by themselves again
+      let pageTocClicked = null;
+
+      // Highlights the entry for what is currently on screen: the last target whose top
+      // has passed 40% of the viewport height, or the explainer step the scroll is in.
+      function updatePageTocActive() {
+        const links = Array.from(document.querySelectorAll('#pageToc .toc-link'));
+        const targetLinks = links.filter((link) => link.dataset.tocTarget);
+        const line = window.innerHeight * 0.4;
+        let active = null;
+        targetLinks.forEach((link) => {
+          const el = document.getElementById(link.dataset.tocTarget);
+          if (el && el.getBoundingClientRect().top <= line) active = link;
+        });
+        // The last sections are too short to ever reach the line: at the bottom of the page
+        // highlight the entry that was just clicked if it is on screen, otherwise the last one
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+          const clickedEl = pageTocClicked ? document.getElementById(pageTocClicked.dataset.tocTarget) : null;
+          const clickedTop = clickedEl ? clickedEl.getBoundingClientRect().top : -1;
+          const clickedOnScreen = clickedTop >= 0 && clickedTop < window.innerHeight;
+          active = (clickedOnScreen ? pageTocClicked : targetLinks[targetLinks.length - 1]) || active;
+        }
+        if (active && active.dataset.tocTarget === 'sectionCPM') {
+          const step = String(computeCPMFrame(cpmProgress).step);
+          active = links.find((link) => link.dataset.tocCpmStep === step) || active;
+        }
+
+        const sublist = active ? active.closest('.toc-sublist') : null;
+        const parentLink = sublist ? sublist.parentElement.querySelector('.toc-link') : null;
+        links.forEach((link) => {
+          link.classList.toggle('is-active', link === active);
+          link.classList.toggle('is-within', link === parentLink);
+          if (link === active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      function initPageToc() {
+        const nav = document.getElementById('pageToc');
+        const toggle = document.getElementById('tocToggle');
+        if (!nav || !toggle) return;
+
+        nav.addEventListener('click', (e) => {
+          const link = e.target.closest('.toc-link');
+          if (!link) return;
+          e.preventDefault();
+          pageTocClicked = null;
+          if (link.dataset.tocCpmStep !== undefined) {
+            goToCPMStep(Number(link.dataset.tocCpmStep));
+          } else {
+            const el = document.getElementById(link.dataset.tocTarget);
+            pageTocClicked = link;
+            if (el) {
+              // The explainer has to land exactly on its top edge so that it pins at its start
+              const gap = link.dataset.tocTarget === 'sectionCPM' ? 0 : 24;
+              window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - gap, behavior: 'smooth' });
+            }
+          }
+          togglePageToc(false);
+          // The page does not move (so no scroll event) when it is already at the bottom
+          updatePageTocActive();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+            togglePageToc(false);
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') togglePageToc(false);
+        });
+
+        let queued = false;
+        const requestUpdate = () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            updatePageTocToggle();
+            updatePageTocActive();
+          });
+        };
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate);
+        ['wheel', 'touchmove', 'keydown'].forEach((type) => {
+          window.addEventListener(type, () => { pageTocClicked = null; }, { passive: true });
+        });
+        updatePageTocToggle();
+        updatePageTocActive();
+      }
+
+      // -------------------------------------------------------------------------
+      // 9. INITIALIZATION
       // -------------------------------------------------------------------------
       window.addEventListener('DOMContentLoaded', () => {
         if (window.renderMathInElement) {
@@ -2391,113 +2984,33 @@
             throwOnError: false
           });
         }
-        setupCanvasDragging('canvasS1bInitial', () => mode1Neighbors, renderMode1);
-        setupCanvasDragging('canvasSandboxScene', () => sandboxNeighbors, renderSandbox);
-        renderMode1();
-        renderSandbox();
+
+        // Section 1 only redraws when the scroll position (or a control) changes
+        setupCanvasDragging('canvasCPMScene', getCPMDraggableNeighbors, requestCPMRender);
+        window.addEventListener('scroll', updateCPMProgress, { passive: true });
+        window.addEventListener('resize', () => {
+          fitCPMDiagram();
+          updateCPMProgress();
+        });
+        updateCPMProgress();
+        renderCPM();
+        fitCPMDiagram();
+        if (window.ResizeObserver) {
+          // Refit when the diagram's area or its natural size changes (rows added, captions collapsing)
+          const fitObserver = new ResizeObserver(fitCPMDiagram);
+          ['cpmFitOuter', 'cpmFitInner'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) fitObserver.observe(el);
+          });
+        }
+
         renderAllResults();
         startParticleGifSync();
-
-        let lastTick = performance.now();
-        let lastInfTick = performance.now();
-        let lastSandboxTick = performance.now();
-        let lastFrame = performance.now();
-        function animateLoop(now) {
-          const dt = Math.min(0.05, (now - lastFrame) / 1000);
-          lastFrame = now;
-          motionPhase = (motionPhase + dt * 0.48) % 1.0;
-
-          const ROLLOUT_DURATION = 2000;
-          let infStepChanged = false;
-          if (now >= infPauseUntil && now - lastInfTick > 260) {
-            lastInfTick = now;
-            if (infAnimStep >= infGDSteps + 1) {
-              infAnimStep = 1;
-              infRolloutPhase = 0;
-            } else {
-              infAnimStep += 1;
-              if (infAnimStep >= infGDSteps + 1) {
-                infPauseUntil = now + ROLLOUT_DURATION;
-              }
-            }
-            infStepChanged = true;
-          }
-          if (infAnimStep >= infGDSteps + 1 && now < infPauseUntil) {
-            infRolloutPhase = Math.min(1, Math.max(0, 1 - (infPauseUntil - now) / ROLLOUT_DURATION));
-          } else if (infAnimStep < infGDSteps + 1) {
-            infRolloutPhase = 0;
-          }
-
-          let sandboxStepChanged = false;
-          if (now >= sandboxPauseUntil && now - lastSandboxTick > 260) {
-            lastSandboxTick = now;
-            if (sandboxAnimStep >= sandboxGDSteps + 1) {
-              sandboxAnimStep = 1;
-              sandboxRolloutPhase = 0;
-            } else {
-              sandboxAnimStep += 1;
-              if (sandboxAnimStep >= sandboxGDSteps + 1) {
-                sandboxPauseUntil = now + ROLLOUT_DURATION;
-              }
-            }
-            sandboxStepChanged = true;
-          }
-          if (sandboxAnimStep >= sandboxGDSteps + 1 && now < sandboxPauseUntil) {
-            sandboxRolloutPhase = Math.min(1, Math.max(0, 1 - (sandboxPauseUntil - now) / ROLLOUT_DURATION));
-          } else if (sandboxAnimStep < sandboxGDSteps + 1) {
-            sandboxRolloutPhase = 0;
-          }
-
-          if (isPlayingEpoch && now >= epochPauseUntil && now - lastTick > 75) {
-            lastTick = now;
-            if (currentEpoch >= 200) {
-              currentEpoch = 0;
-            } else {
-              currentEpoch += 1;
-              if (currentEpoch === 200) {
-                epochPauseUntil = now + 2500;
-              }
-            }
-            syncEpochUI();
-            renderMode1();
-          } else {
-            const trueNext = getTrueNextState(mode1Target, mode1Neighbors);
-            const learnedSumFn = (x, y) => mode1Neighbors.reduce(
-              (acc, nb) => acc + evalPairwisePotential(x, y, mode1Target, nb), 0
-            );
-            if (infStepChanged) {
-              renderInferenceSection(trueNext, learnedSumFn);
-            } else {
-              const infMotionCanvas = document.getElementById('canvasInfMotion');
-              if (infMotionCanvas) {
-                const gdPts = computeGDPathPoints(learnedSumFn, getInfGDOptions(trueNext));
-                const curIdx = Math.min(gdPts.length - 1, Math.max(0, infAnimStep - 1));
-                const gdCur = gdPts[curIdx];
-                renderPredictedMotionCanvas(
-                  infMotionCanvas,
-                  mode1Target,
-                  mode1Neighbors,
-                  { x: gdCur[0], y: gdCur[1] },
-                  'i',
-                  infRolloutPhase,
-                  1.0
-                );
-              }
-            }
-          }
-          if (sandboxStepChanged) {
-            const sandboxGDMin = renderSandboxGDOnly();
-            renderSandboxMotionOnly(sandboxGDMin);
-          } else {
-            renderSandboxMotionOnly();
-          }
-          requestAnimationFrame(animateLoop);
-        }
-        requestAnimationFrame(animateLoop);
+        initPageToc();
       });
 
       // -------------------------------------------------------------------------
-      // 8. SECTION 4: QUALITATIVE ROLLOUT RESULTS RENDERER
+      // 10. SECTION 2: QUALITATIVE ROLLOUT RESULTS RENDERER
       // -------------------------------------------------------------------------
       const RESULTS_CONFIG = {
         pairwise: {
