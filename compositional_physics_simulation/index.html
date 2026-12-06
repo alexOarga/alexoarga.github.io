@@ -419,8 +419,8 @@
       /* Section 1: scroll-driven explainer.
          .cpm-track is the scroll distance, .cpm-stage stays pinned while it is scrolled through. */
       .cpm-track {
-        /* Scroll distance the stage stays pinned for. This is only a fallback: the script
-           sets it to the sum of the CPM_SEGMENTS lengths, which is where speeds are tuned. */
+        /* Scroll distance the stage stays pinned for. This is only a fallback: the script sets it
+           from the CPM_SEGMENTS lengths (shortened on touch devices), which is where speeds are tuned. */
         --cpm-scroll: 1000vh;
         position: relative;
         height: calc(100vh + var(--cpm-scroll));
@@ -2025,7 +2025,8 @@
       // #sectionCPM is a tall scroll track with one pinned stage inside. The scroll
       // through the track is split into the segments below. Each number is how many
       // screens (viewport heights) of scrolling that segment lasts, so a bigger number
-      // makes that part of the animation slower. The track length is their sum.
+      // makes that part of the animation slower. The track length is their sum
+      // (times CPM_TOUCH_SCROLL_SCALE on phones and tablets).
       const CPM_SEGMENTS = [
         ['trainHold', 0.35], // 1.1 pinned at epoch 0
         ['train',     3.25], // 1.1 epoch 0 → 200
@@ -2039,6 +2040,11 @@
         ['zsRoll',    1.90], // 1.3 predicted motion rollout
         ['zsDone',    0.50]
       ];
+      // Swiping covers less distance than a mouse wheel or trackpad, so on touch devices the
+      // whole track is shortened by this factor (0.5 = half the scrolling, animations twice as fast).
+      // The lengths above stay as they are for desktop.
+      const CPM_TOUCH_SCROLL_SCALE = 0.5;
+      const cpmTouchQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
       const CPM_TOTAL_EPOCHS = 200;
       // Share of 'toZS' spent fading out the 1.2 overlays before the scene starts to morph
       const CPM_ZS_FADE = 0.22;
@@ -2060,10 +2066,17 @@
           cpmSegBounds[id] = { start: acc / total, end: (acc + screens) / total };
           acc += screens;
         });
-        // The track's scroll distance (see .cpm-track in the stylesheet)
-        const track = document.getElementById('sectionCPM');
-        if (track) track.style.setProperty('--cpm-scroll', `${(total * 100).toFixed(1)}vh`);
       })();
+
+      // Sets the track's scroll distance (see .cpm-track in the stylesheet)
+      function applyCPMScrollLength() {
+        const track = document.getElementById('sectionCPM');
+        if (!track) return;
+        const screens = CPM_SEGMENTS.reduce((acc, seg) => acc + seg[1], 0);
+        const scale = cpmTouchQuery.matches ? CPM_TOUCH_SCROLL_SCALE : 1;
+        track.style.setProperty('--cpm-scroll', `${(screens * scale * 100).toFixed(1)}vh`);
+      }
+      applyCPMScrollLength();
 
       // Scroll progress at fraction u of a segment
       function cpmSegPoint(id, u) {
@@ -2992,6 +3005,13 @@
           fitCPMDiagram();
           updateCPMProgress();
         });
+        if (cpmTouchQuery.addEventListener) {
+          // The primary input changed between touch and mouse (e.g. a tablet docked to a keyboard)
+          cpmTouchQuery.addEventListener('change', () => {
+            applyCPMScrollLength();
+            updateCPMProgress();
+          });
+        }
         updateCPMProgress();
         renderCPM();
         fitCPMDiagram();
