@@ -416,31 +416,19 @@
         }
       }
 
-      /* Section 1: scroll-driven explainer.
-         .cpm-track is the scroll distance, .cpm-stage stays pinned while it is scrolled through. */
-      .cpm-track {
-        /* Scroll distance the stage stays pinned for. This is only a fallback: the script sets it
-           from the CPM_SEGMENTS lengths (shortened on touch devices), which is where speeds are tuned. */
-        --cpm-scroll: 1000vh;
-        position: relative;
-        height: calc(100vh + var(--cpm-scroll));
-      }
-
+      /* Section 1: self-playing explainer. A full-width band exactly one screen tall, which its
+         content (.cpm-column) fills, so that the whole animation is visible at once. The vertical
+         padding grows with the screen up to that of the other sections (3rem). */
       .cpm-stage {
-        position: sticky;
-        top: 0;
         height: 100vh;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 1rem 0;
+        padding: clamp(1rem, 5vh, 3rem) 0;
         overflow: hidden;
       }
 
       @supports (height: 100svh) {
-        .cpm-track {
-          height: calc(100svh + var(--cpm-scroll));
-        }
         .cpm-stage {
           height: 100svh;
         }
@@ -472,13 +460,12 @@
         transition: opacity 0.3s ease, visibility 0s;
       }
 
-      /* Fixed-height column: header and controls stay put between steps,
-         the diagram is centered in whatever height is left in between */
+      /* Full-height column: the header sits at the top and the controls at the bottom, where they
+         stay put between steps; the diagram is centered in whatever height is left in between */
       .cpm-column {
         display: flex;
         flex-direction: column;
         height: 100%;
-        max-height: 46rem;
       }
 
       /* Diagram area; fitCPMDiagram() scales .cpm-fit-inner down when it would overflow it */
@@ -510,6 +497,7 @@
 
       .cpm-stepper {
         display: flex;
+        align-items: center;
         gap: 0.5rem;
       }
 
@@ -553,13 +541,63 @@
         transform-origin: left center;
       }
 
-      .cpm-scroll-hint {
-        display: inline-flex;
+      /* Pause / play, in front of the step buttons. Shows the icon of what a click does. */
+      .cpm-play-btn {
+        flex: none;
+        align-self: center;
+        display: flex;
         align-items: center;
-        gap: 0.4rem;
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: var(--text-subtle);
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        margin-right: 0.15rem;
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--accent);
+        box-shadow: 0 1px 3px rgba(24, 24, 27, 0.12);
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .cpm-play-btn:hover {
+        background: #fef2f2;
+      }
+
+      .cpm-play-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+        fill: currentColor;
+      }
+
+      .cpm-play-btn .cpm-icon-play,
+      .cpm-play-btn.is-paused .cpm-icon-pause {
+        display: none;
+      }
+
+      .cpm-play-btn.is-paused .cpm-icon-play {
+        display: block;
+      }
+
+      /* While paused the button is filled and ringed, so that it reads as the way to start the animation again */
+      .cpm-play-btn.is-paused {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
+      }
+
+      .cpm-play-btn.is-paused:hover {
+        background: var(--accent-hover);
+      }
+
+      /* The diagram fades in after a jump (a step button, or the loop starting over) */
+      @keyframes cpmCutIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .cpm-fit-inner.is-cut {
+        animation: cpmCutIn 0.4s ease;
       }
 
       @media (min-width: 640px) {
@@ -577,12 +615,9 @@
       }
 
       @media (max-width: 639.98px) {
-        /* Phones: leave as much of the pinned viewport as possible to the diagram */
+        /* Phones: leave as much of the screen as possible to the diagram */
         .cpm-stage {
           padding: 0.75rem 0;
-        }
-        .cpm-scroll-hint {
-          display: none;
         }
       }
 
@@ -628,17 +663,27 @@
           gap: 0.6rem;
         }
         /* Each button is as wide as its label needs ("1.3 Generalization" is the longest) and
-           they share what is left, with the text scaled to the screen so all three names fit */
+           they share what is left, with the text scaled to the screen so that all three names
+           fit next to the pause button */
         .cpm-step-btn {
           flex: 1 1 auto;
           min-width: 0;
           gap: 0.35rem;
           padding: 0.35rem 0 0.15rem;
-          font-size: clamp(0.62rem, 3.8vw, 0.9rem);
+          font-size: clamp(0.62rem, 3.4vw, 0.9rem);
           white-space: nowrap;
         }
         .cpm-step-bar {
           height: 5px;
+        }
+        .cpm-play-btn {
+          width: 2rem;
+          height: 2rem;
+          margin-right: 0;
+        }
+        .cpm-play-btn svg {
+          width: 0.85rem;
+          height: 0.85rem;
         }
       }
 
@@ -663,6 +708,15 @@
           flex: 1 1 0;
           gap: 0.25rem;
           padding: 0.2rem 0 0.1rem;
+        }
+        .cpm-play-btn {
+          width: 2rem;
+          height: 2rem;
+          margin-right: 0;
+        }
+        .cpm-play-btn svg {
+          width: 0.85rem;
+          height: 0.85rem;
         }
         #cpmStage .cpm-header h2 {
           font-size: 1.05rem;
@@ -813,7 +867,7 @@
           <li>
             <a class="toc-link" href="#sectionCPM" data-toc-target="sectionCPM">1. Compositional Potential Minimization</a>
             <ol class="toc-sublist">
-              <!-- Steps of the pinned explainer: these scroll to a position inside #sectionCPM -->
+              <!-- Steps of the explainer: these scroll to section 1 and start its animation at that step -->
               <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="0">1.1 Training</a></li>
               <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="1">1.2 Inference</a></li>
               <li><a class="toc-link" href="#sectionCPM" data-toc-cpm-step="2">1.3 Generalization</a></li>
@@ -834,10 +888,10 @@
       <div class="toc-content">
 
       <!-- INTERACTIVE EXPLAINER -->
-      <!-- One pinned stage. Scrolling through #sectionCPM drives steps 1.1 → 1.2 → 1.3 and their animations. -->
-      <div id="sectionCPM" class="cpm-track w-full bg-zinc-50 border-t border-zinc-200">
+      <!-- One stage that plays steps 1.1 → 1.2 → 1.3 by itself, in a loop, while it is on screen. -->
+      <div id="sectionCPM" class="w-full bg-zinc-50 border-t border-zinc-200">
         <section id="cpmStage" class="cpm-stage" data-step="0">
-          <div class="cpm-column max-w-[1440px] mx-auto px-4 sm:px-8 w-full text-zinc-900">
+          <div class="cpm-column max-w-7xl mx-auto px-4 sm:px-6 w-full text-zinc-900">
             <div class="cpm-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-zinc-200 pb-3 mb-3 sm:mb-4">
               <div class="flex items-center gap-3.5">
                 <span class="cpm-badge w-8 h-8 rounded-full bg-red-600 text-white text-sm flex items-center justify-center font-extrabold shadow-sm shrink-0">1</span>
@@ -846,8 +900,12 @@
                 </h2>
               </div>
 
-              <!-- Step indicator: bars fill with scroll progress, click to jump to a step -->
+              <!-- Pause / play + step indicator: bars fill as the animation plays, click to jump to a step -->
               <nav id="cpmStepper" class="cpm-stepper" aria-label="Explainer steps">
+                <button id="cpmPlayBtn" type="button" class="cpm-play-btn" onclick="toggleCPMPlayback()" aria-label="Pause animation" title="Pause animation">
+                  <svg class="cpm-icon-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3.25" height="10" rx="0.8"/><rect x="7.25" y="1" width="3.25" height="10" rx="0.8"/></svg>
+                  <svg class="cpm-icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.4v9.2a.6.6 0 0 0 .92.5l7.1-4.6a.6.6 0 0 0 0-1L3.92.9A.6.6 0 0 0 3 1.4z"/></svg>
+                </button>
                 <button type="button" class="cpm-step-btn" onclick="goToCPMStep(0)">
                   <span>1.1<span class="cpm-step-name"> Training</span></span>
                   <span class="cpm-step-bar"><span class="cpm-step-fill"></span></span>
@@ -885,7 +943,7 @@
               </div>
             </div>
 
-            <!-- Diagram (scaled down by fitCPMDiagram() when it would not fit the pinned viewport) -->
+            <!-- Diagram (scaled down by fitCPMDiagram() when it would not fit the stage) -->
             <div id="cpmFitOuter" class="cpm-fit-outer">
               <div id="cpmFitInner" class="cpm-fit-inner">
                 <div class="cpm-diagram grid grid-cols-2 lg:flex lg:flex-nowrap items-center justify-items-center lg:justify-center gap-x-3 gap-y-4 lg:gap-6 xl:gap-9 py-3 lg:pb-14">
@@ -970,12 +1028,8 @@
 
             <!-- Footer controls (one set per step, crossfaded) -->
             <div class="cpm-swap cpm-footer mt-2 pt-3 border-t border-zinc-200">
-              <!-- 1.1: training epoch follows the scroll position; the slider scrubs it -->
-              <div data-cpm-show="0" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <span class="cpm-scroll-hint">
-                  <i class="fa-solid fa-arrows-up-down"></i>
-                  <span>Scroll to train the potentials</span>
-                </span>
+              <!-- 1.1: the slider follows the training epoch as it plays; dragging it pauses and scrubs -->
+              <div data-cpm-show="0" class="flex flex-wrap items-center sm:justify-end gap-x-4 gap-y-2">
                 <div class="flex items-center gap-3">
                   <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Training Epoch:</span>
                   <input id="epochSlider1b" type="range" min="0" max="200" value="0" oninput="onEpochSliderInput(this.value)" class="cpm-slider w-36 sm:w-48" aria-label="Training epoch" />
@@ -985,12 +1039,8 @@
                 </div>
               </div>
 
-              <!-- 1.2: scroll advances the gradient descent steps, then the rollout -->
-              <div data-cpm-show="1" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <span class="cpm-scroll-hint">
-                  <i class="fa-solid fa-arrows-up-down"></i>
-                  <span>Scroll to run gradient descent</span>
-                </span>
+              <!-- 1.2: number of gradient descent steps; changing it pauses on the finished descent -->
+              <div data-cpm-show="1" class="flex flex-wrap items-center sm:justify-end gap-x-4 gap-y-2">
                 <div class="flex items-center gap-3">
                   <span class="text-xs font-bold text-zinc-600 whitespace-nowrap">Gradient Descent Steps:</span>
                   <input id="infStepsSlider" type="range" min="1" max="12" value="9" oninput="updateInfGDSteps(this.value)" class="cpm-slider w-36 sm:w-48 min-w-0" aria-label="Gradient descent steps" />
@@ -2150,31 +2200,25 @@
       }
 
       // -------------------------------------------------------------------------
-      // 5. SECTION 1: SCROLL-DRIVEN STORYBOARD (1.1 TRAINING → 1.2 INFERENCE → 1.3 ZERO-SHOT)
+      // 5. SECTION 1: SELF-PLAYING STORYBOARD (1.1 TRAINING → 1.2 INFERENCE → 1.3 ZERO-SHOT)
       // -------------------------------------------------------------------------
-      // #sectionCPM is a tall scroll track with one pinned stage inside. The scroll
-      // through the track is split into the segments below. Each number is how many
-      // screens (viewport heights) of scrolling that segment lasts, so a bigger number
-      // makes that part of the animation slower. The track length is their sum
-      // (times CPM_TOUCH_SCROLL_SCALE on phones and tablets).
+      // The stage plays the segments below one after another and then starts over.
+      // Each number is how many seconds that segment lasts, so a bigger number makes
+      // that part of the animation slower. One loop lasts their sum.
       const CPM_SEGMENTS = [
-        ['trainHold', 0.35], // 1.1 pinned at epoch 0
-        ['train',     3.25], // 1.1 epoch 0 → 200
-        ['trainDone', 0.35],
-        ['toInf',     0.50], // training overlays crossfade into the inference ones
-        ['infGD',     2.75], // 1.2 gradient descent
-        ['infRoll',   1.90], // 1.2 predicted motion rollout
-        ['infDone',   0.25],
-        ['toZS',      1.10], // scene morphs into the larger 1.3 composition
-        ['zsGD',      2.75], // 1.3 gradient descent
-        ['zsRoll',    1.90], // 1.3 predicted motion rollout
-        ['zsDone',    0.50]
+        ['trainHold', 1.0], // 1.1 waiting at epoch 0
+        ['train',     6.0], // 1.1 epoch 0 → 200
+        ['trainDone', 1.5],
+        ['toInf',     1.0], // training overlays crossfade into the inference ones
+        ['infGD',     5.0], // 1.2 gradient descent
+        ['infRoll',   3.5], // 1.2 predicted motion rollout
+        ['infDone',   1.5],
+        ['toZS',      2.2], // scene morphs into the larger 1.3 composition
+        ['zsGD',      5.0], // 1.3 gradient descent
+        ['zsRoll',    3.5], // 1.3 predicted motion rollout
+        ['zsDone',    2.5]
       ];
-      // Swiping covers less distance than a mouse wheel or trackpad, so on touch devices the
-      // whole track is shortened by this factor (0.5 = half the scrolling, animations twice as fast).
-      // The lengths above stay as they are for desktop.
-      const CPM_TOUCH_SCROLL_SCALE = 0.3;
-      const cpmTouchQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
+      const CPM_LOOP_SECONDS = CPM_SEGMENTS.reduce((acc, seg) => acc + seg[1], 0);
       const CPM_TOTAL_EPOCHS = 200;
       // Share of 'toZS' spent fading out the 1.2 overlays before the scene starts to morph
       const CPM_ZS_FADE = 0.22;
@@ -2193,28 +2237,17 @@
         return t * t * (3 - 2 * t);
       };
 
-      // Start and end of each segment as scroll progress through the track (0..1)
+      // Start and end of each segment as progress through one loop (0..1)
       const cpmSegBounds = {};
       (function buildCPMSegmentBounds() {
-        const total = CPM_SEGMENTS.reduce((acc, seg) => acc + seg[1], 0);
         let acc = 0;
-        CPM_SEGMENTS.forEach(([id, screens]) => {
-          cpmSegBounds[id] = { start: acc / total, end: (acc + screens) / total };
-          acc += screens;
+        CPM_SEGMENTS.forEach(([id, seconds]) => {
+          cpmSegBounds[id] = { start: acc / CPM_LOOP_SECONDS, end: (acc + seconds) / CPM_LOOP_SECONDS };
+          acc += seconds;
         });
       })();
 
-      // Sets the track's scroll distance (see .cpm-track in the stylesheet)
-      function applyCPMScrollLength() {
-        const track = document.getElementById('sectionCPM');
-        if (!track) return;
-        const screens = CPM_SEGMENTS.reduce((acc, seg) => acc + seg[1], 0);
-        const scale = cpmTouchQuery.matches ? CPM_TOUCH_SCROLL_SCALE : 1;
-        track.style.setProperty('--cpm-scroll', `${(screens * scale * 100).toFixed(1)}vh`);
-      }
-      applyCPMScrollLength();
-
-      // Scroll progress at fraction u of a segment
+      // Loop progress at fraction u of a segment
       function cpmSegPoint(id, u) {
         const b = cpmSegBounds[id];
         return b.start + u * (b.end - b.start);
@@ -2228,9 +2261,10 @@
         return { id: CPM_SEGMENTS[CPM_SEGMENTS.length - 1][0], u: 1 };
       }
 
-      // Scroll progress at which the step title, labels and controls switch to step 0 / 1 / 2
+      // Loop progress at which the step title, labels and controls switch to step 0 / 1 / 2
       const CPM_STEP_STARTS = [0, cpmSegPoint('toInf', 0.5), cpmSegPoint('toZS', CPM_ZS_FADE * 0.5)];
 
+      // Position in the loop (0..1). Advanced by the clock in section 6, or set by the controls.
       let cpmProgress = 0;
       let cpmFrame = null;
       let cpmRenderQueued = false;
@@ -2239,12 +2273,12 @@
         return { kind: 'train', alpha: 1 - Math.pow(1 - epoch / CPM_TOTAL_EPOCHS, 2.2) };
       }
 
-      // Maps scroll progress to what the stage shows. `view` is what the composed
+      // Maps loop progress to what the stage shows. `view` is what the composed
       // landscape and motion canvases draw; during a transition `from` is the outgoing
       // view and `mix` (0..1) how far the crossfade to `view` has progressed.
       // A GD view's `gdStep` is the position along the descent path: 1 = the noisy start,
       // n + 1 = after n steps. It is fractional while a step is in progress, so the path
-      // grows continuously with the scroll.
+      // grows continuously as the animation plays.
       function computeCPMFrame(p) {
         const { id, u } = cpmSegmentAt(p);
         const gdStepAt = (steps) => 1 + u * steps;
@@ -2648,7 +2682,7 @@
 
       // Pairwise stack: one row (isolated pair → its potential) per neighbor, in columns
       // of CPM_PAIR_COLUMN_SIZE (or CPM_PAIR_COLUMN_SIZE_SHORT). Rows are added and removed
-      // in place so that scrolling never rebuilds the rows that stay.
+      // in place so that playing never rebuilds the rows that stay.
       const cpmPairRows = [];
 
       function addCPMPairRow(stackEl) {
@@ -2817,7 +2851,11 @@
       }
 
       function syncCPMStepUI(stage, f) {
-        if (stage.dataset.step !== String(f.step)) stage.dataset.step = String(f.step);
+        if (stage.dataset.step !== String(f.step)) {
+          stage.dataset.step = String(f.step);
+          // The contents index highlights the step that is playing
+          updatePageTocActive();
+        }
 
         const stepEnds = [CPM_STEP_STARTS[1], CPM_STEP_STARTS[2], 1];
         document.querySelectorAll('#cpmStepper .cpm-step-btn').forEach((btn, i) => {
@@ -2872,37 +2910,116 @@
       }
 
       // -------------------------------------------------------------------------
-      // 6. SECTION 1: SCROLL TRACKING, LAYOUT FITTING & CONTROLS
+      // 6. SECTION 1: PLAYBACK, LAYOUT FITTING & CONTROLS
       // -------------------------------------------------------------------------
-      // Document offset where the stage gets pinned, and the scroll distance it stays pinned for
-      function getCPMScrollRange() {
-        const track = document.getElementById('sectionCPM');
-        const stage = document.getElementById('cpmStage');
-        return {
-          top: track.getBoundingClientRect().top + window.scrollY,
-          length: Math.max(1, track.offsetHeight - stage.offsetHeight)
-        };
+      // The clock advances cpmProgress while the reader has not paused it and the stage is
+      // on screen. Readers who ask their system for reduced motion start paused.
+      let cpmPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cpmOnScreen = false;
+      let cpmClockHandle = 0;
+      let cpmLastTick = null;
+      // Most the clock advances in one frame, so that a stalled frame (or coming back to
+      // the tab) does not skip part of the animation
+      const CPM_MAX_TICK_SECONDS = 0.25;
+
+      function cpmClockTick(now) {
+        cpmClockHandle = 0;
+        if (cpmPaused || !cpmOnScreen) return;
+        if (cpmLastTick !== null) {
+          const dt = Math.max(0, Math.min(CPM_MAX_TICK_SECONDS, (now - cpmLastTick) / 1000));
+          let p = cpmProgress + dt / CPM_LOOP_SECONDS;
+          if (p >= 1) {
+            // End of the loop: start over
+            p = 0;
+            cutInCPMDiagram();
+          }
+          cpmProgress = p;
+          renderCPM();
+        }
+        cpmLastTick = now;
+        cpmClockHandle = requestAnimationFrame(cpmClockTick);
       }
 
-      function updateCPMProgress() {
-        const { top, length } = getCPMScrollRange();
-        const p = clamp01((window.scrollY - top) / length);
-        if (p === cpmProgress) return;
-        cpmProgress = p;
+      // Starts or stops the clock to match cpmPaused / cpmOnScreen, and updates the button
+      function syncCPMClock() {
+        const btn = document.getElementById('cpmPlayBtn');
+        if (btn) {
+          const label = cpmPaused ? 'Play animation' : 'Pause animation';
+          btn.classList.toggle('is-paused', cpmPaused);
+          btn.setAttribute('aria-label', label);
+          btn.title = label;
+        }
+        if (cpmPaused || !cpmOnScreen) {
+          if (cpmClockHandle) cancelAnimationFrame(cpmClockHandle);
+          cpmClockHandle = 0;
+        } else if (!cpmClockHandle) {
+          cpmLastTick = null;
+          cpmClockHandle = requestAnimationFrame(cpmClockTick);
+        }
+      }
+
+      function setCPMPaused(paused) {
+        if (cpmPaused === paused) return;
+        cpmPaused = paused;
+        syncCPMClock();
+      }
+
+      function toggleCPMPlayback() {
+        setCPMPaused(!cpmPaused);
+      }
+
+      // Runs the clock only while a good part of the stage is in the viewport: it starts
+      // once 40% of it is visible and stops when less than 30% is left.
+      function watchCPMVisibility() {
+        const stage = document.getElementById('cpmStage');
+        if (!stage || !window.IntersectionObserver) {
+          cpmOnScreen = true;
+          syncCPMClock();
+          return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+          cpmOnScreen = entries[entries.length - 1].intersectionRatio >= 0.35;
+          syncCPMClock();
+        }, { threshold: [0.3, 0.4] });
+        observer.observe(stage);
+      }
+
+      // Fades the diagram in, to cover a jump to another part of the loop
+      function cutInCPMDiagram() {
+        const inner = document.getElementById('cpmFitInner');
+        if (!inner) return;
+        inner.classList.remove('is-cut');
+        void inner.offsetWidth; // restarts the CSS animation
+        inner.classList.add('is-cut');
+      }
+
+      // Moves to progress p of the loop. `cut` fades the diagram in instead of snapping.
+      function seekCPM(p, cut) {
+        cpmProgress = Math.max(0, Math.min(0.999999, p));
+        if (cut) cutInCPMDiagram();
         requestCPMRender();
       }
 
-      function scrollToCPMProgress(p, smooth) {
-        const { top, length } = getCPMScrollRange();
-        window.scrollTo({ top: top + clamp01(p) * length, behavior: smooth ? 'smooth' : 'instant' });
-      }
-
+      // Step buttons and contents index: play from the start of a step
       function goToCPMStep(step) {
         const targets = [0, cpmSegBounds.infGD.start, cpmSegBounds.zsGD.start];
-        scrollToCPMProgress(targets[step] || 0, true);
+        seekCPM(targets[step] || 0, true);
+        setCPMPaused(false);
       }
 
-      // The pinned stage is exactly one viewport tall, so the diagram is scaled down
+      // A control of step 1.2 or 1.3 was changed: pause on that step's finished descent, so
+      // that the change shows in the whole path. `gdSegment` is the step's descent and
+      // `lastSegment` the last segment in which the step's result is fully shown.
+      function holdCPMOnDescent(gdSegment, lastSegment) {
+        setCPMPaused(true);
+        const from = cpmSegBounds[gdSegment].end;
+        const last = cpmSegBounds[lastSegment];
+        if (cpmProgress < from) seekCPM(from, false);
+        else if (cpmProgress >= last.end) seekCPM(last.start, false);
+        else requestCPMRender();
+      }
+
+      // The stage is exactly one viewport tall, so the diagram is scaled down
       // whenever it would not fit its area (short windows, phones, many neighbors in 1.3).
       function fitCPMDiagram() {
         const outer = document.getElementById('cpmFitOuter');
@@ -2916,21 +3033,22 @@
         inner.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : '';
       }
 
-      // The epoch slider scrubs training by moving the page to the matching scroll position
+      // The epoch slider pauses the animation and scrubs training
       function onEpochSliderInput(val) {
-        scrollToCPMProgress(cpmSegPoint('train', parseInt(val, 10) / CPM_TOTAL_EPOCHS), false);
+        setCPMPaused(true);
+        seekCPM(cpmSegPoint('train', parseInt(val, 10) / CPM_TOTAL_EPOCHS), false);
       }
 
       function updateInfGDSteps(val) {
         infGDSteps = parseInt(val, 10);
         document.getElementById('infStepsValue').textContent = `S = ${infGDSteps}`;
-        requestCPMRender();
+        holdCPMOnDescent('infGD', 'infDone');
       }
 
       function updateSandboxGDSteps(val) {
         sandboxGDSteps = parseInt(val, 10);
         document.getElementById('sandboxStepsValue').textContent = `S = ${sandboxGDSteps}`;
-        requestCPMRender();
+        holdCPMOnDescent('zsGD', 'zsDone');
       }
 
       function changeSandboxParticleCount(delta) {
@@ -2953,7 +3071,7 @@
         // The tag is a separate span so that narrow landscape screens can drop it (see the stylesheet)
         document.getElementById('sandboxCountLabel').innerHTML =
           `${nextCount} Neighbor${nextCount > 1 ? 's' : ''}<span class="cpm-count-tag"> (${tag})</span>`;
-        requestCPMRender();
+        holdCPMOnDescent('zsGD', 'zsDone');
       }
 
       // Neighbors that can be dragged right now (none while the scene is morphing)
@@ -2967,7 +3085,8 @@
       // -------------------------------------------------------------------------
       // 7. INTERACTIVE CANVAS DRAGGING (MOUSE & TOUCH)
       // -------------------------------------------------------------------------
-      function setupCanvasDragging(canvasId, getNeighborsFn, redrawFn) {
+      // onGrabFn (optional) is called when a neighbor is picked up
+      function setupCanvasDragging(canvasId, getNeighborsFn, redrawFn, onGrabFn) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         let draggingIdx = -1;
@@ -2993,6 +3112,7 @@
               draggingIdx = idx;
             }
           });
+          if (draggingIdx >= 0 && onGrabFn) onGrabFn();
         };
 
         const moveDrag = (clientX, clientY) => {
@@ -3055,7 +3175,7 @@
       let pageTocClicked = null;
 
       // Highlights the entry for what is currently on screen: the last target whose top
-      // has passed 40% of the viewport height, or the explainer step the scroll is in.
+      // has passed 40% of the viewport height, or the explainer step that is playing.
       function updatePageTocActive() {
         const links = Array.from(document.querySelectorAll('#pageToc .toc-link'));
         const targetLinks = links.filter((link) => link.dataset.tocTarget);
@@ -3097,17 +3217,16 @@
           const link = e.target.closest('.toc-link');
           if (!link) return;
           e.preventDefault();
-          pageTocClicked = null;
-          if (link.dataset.tocCpmStep !== undefined) {
-            goToCPMStep(Number(link.dataset.tocCpmStep));
-          } else {
-            const el = document.getElementById(link.dataset.tocTarget);
-            pageTocClicked = link;
-            if (el) {
-              // The explainer has to land exactly on its top edge so that it pins at its start
-              const gap = link.dataset.tocTarget === 'sectionCPM' ? 0 : 24;
-              window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - gap, behavior: 'smooth' });
-            }
+          // A step of the explainer: bring section 1 into view and play it from that step
+          const isCpmStep = link.dataset.tocCpmStep !== undefined;
+          if (isCpmStep) goToCPMStep(Number(link.dataset.tocCpmStep));
+          pageTocClicked = isCpmStep ? null : link;
+          const targetId = isCpmStep ? 'sectionCPM' : link.dataset.tocTarget;
+          const el = document.getElementById(targetId);
+          if (el) {
+            // The explainer can be a whole screen tall, so it lands exactly on its top edge
+            const gap = targetId === 'sectionCPM' ? 0 : 24;
+            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - gap, behavior: 'smooth' });
           }
           togglePageToc(false);
           // The page does not move (so no scroll event) when it is already at the bottom
@@ -3156,19 +3275,11 @@
           });
         }
 
-        // Section 1 only redraws when the scroll position (or a control) changes
-        setupCanvasDragging('canvasCPMScene', getCPMDraggableNeighbors, requestCPMRender);
-        window.addEventListener('scroll', updateCPMProgress, { passive: true });
-        window.addEventListener('resize', () => {
-          fitCPMDiagram();
-          updateCPMProgress();
-        });
-        if (cpmTouchQuery.addEventListener) {
-          // The primary input changed between touch and mouse (e.g. a tablet docked to a keyboard)
-          cpmTouchQuery.addEventListener('change', () => {
-            applyCPMScrollLength();
-            updateCPMProgress();
-          });
+        // Section 1 redraws while its clock runs (see watchCPMVisibility) or when a control changes.
+        // Picking up a neighbor pauses the animation, so that the landscapes follow the drag.
+        setupCanvasDragging('canvasCPMScene', getCPMDraggableNeighbors, requestCPMRender, () => setCPMPaused(true));
+        window.addEventListener('resize', fitCPMDiagram);
+        if (cpmShortQuery.addEventListener) {
           // The phone was rotated: rebuild the pairwise stack with the column size for the new layout
           cpmShortQuery.addEventListener('change', () => {
             while (cpmPairRows.length) removeCPMPairRow();
@@ -3176,9 +3287,10 @@
             fitCPMDiagram();
           });
         }
-        updateCPMProgress();
         renderCPM();
         fitCPMDiagram();
+        syncCPMClock();
+        watchCPMVisibility();
         if (window.ResizeObserver) {
           // Refit when the diagram's area or its natural size changes (rows added, captions collapsing)
           const fitObserver = new ResizeObserver(fitCPMDiagram);
