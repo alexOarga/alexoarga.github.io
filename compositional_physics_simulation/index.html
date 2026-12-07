@@ -2914,8 +2914,13 @@
       // -------------------------------------------------------------------------
       // The clock advances cpmProgress while the reader has not paused it and the stage is
       // on screen. Readers who ask their system for reduced motion start paused.
+      // Only the pause button stops the animation for good: a slider or a particle that is
+      // being dragged just holds the clock until it is let go (cpmHeld).
       let cpmPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let cpmOnScreen = false;
+      let cpmHeld = false;
+      // Descent segment to play again from its start when the hold ends (see replayCPMDescent)
+      let cpmReplayAfterHold = null;
       let cpmClockHandle = 0;
       let cpmLastTick = null;
       // Most the clock advances in one frame, so that a stalled frame (or coming back to
@@ -2924,7 +2929,7 @@
 
       function cpmClockTick(now) {
         cpmClockHandle = 0;
-        if (cpmPaused || !cpmOnScreen) return;
+        if (cpmPaused || cpmHeld || !cpmOnScreen) return;
         if (cpmLastTick !== null) {
           const dt = Math.max(0, Math.min(CPM_MAX_TICK_SECONDS, (now - cpmLastTick) / 1000));
           let p = cpmProgress + dt / CPM_LOOP_SECONDS;
@@ -2940,7 +2945,7 @@
         cpmClockHandle = requestAnimationFrame(cpmClockTick);
       }
 
-      // Starts or stops the clock to match cpmPaused / cpmOnScreen, and updates the button
+      // Starts or stops the clock to match cpmPaused / cpmHeld / cpmOnScreen, and updates the button
       function syncCPMClock() {
         const btn = document.getElementById('cpmPlayBtn');
         if (btn) {
@@ -2949,7 +2954,7 @@
           btn.setAttribute('aria-label', label);
           btn.title = label;
         }
-        if (cpmPaused || !cpmOnScreen) {
+        if (cpmPaused || cpmHeld || !cpmOnScreen) {
           if (cpmClockHandle) cancelAnimationFrame(cpmClockHandle);
           cpmClockHandle = 0;
         } else if (!cpmClockHandle) {
@@ -2966,6 +2971,43 @@
 
       function toggleCPMPlayback() {
         setCPMPaused(!cpmPaused);
+      }
+
+      // A slider or a particle was grabbed: the clock waits until it is let go.
+      // `source` keeps a slider release from ending a particle drag, and the other way around.
+      let cpmHoldSource = null;
+
+      function holdCPM(source) {
+        if (cpmHeld) return;
+        cpmHeld = true;
+        cpmHoldSource = source || 'slider';
+        syncCPMClock();
+      }
+
+      function releaseCPM(source) {
+        if (!cpmHeld) return;
+        if (source && cpmHoldSource && source !== cpmHoldSource) return;
+        cpmHeld = false;
+        cpmHoldSource = null;
+        if (cpmReplayAfterHold && !cpmPaused) seekCPM(cpmSegBounds[cpmReplayAfterHold].start, false);
+        cpmReplayAfterHold = null;
+        syncCPMClock();
+      }
+
+      // Holds the clock while one of the footer sliders is being dragged. Letting go resumes
+      // playback (and replays the descent when a step count was changed; see replayCPMDescent).
+      function setupCPMSliderHolds() {
+        ['epochSlider1b', 'infStepsSlider', 'sandboxStepsSlider'].forEach((id) => {
+          const slider = document.getElementById(id);
+          if (!slider) return;
+          slider.addEventListener('pointerdown', () => holdCPM('slider'));
+          // Fires when the thumb is let go (after a drag that changed the value)
+          slider.addEventListener('change', () => releaseCPM('slider'));
+        });
+        // Fallback for a drag that ends outside the slider
+        ['pointerup', 'pointercancel'].forEach((type) => {
+          window.addEventListener(type, () => releaseCPM('slider'));
+        });
       }
 
       // Runs the clock only while a good part of the stage is in the viewport: it starts
@@ -3007,16 +3049,31 @@
         setCPMPaused(false);
       }
 
-      // A control of step 1.2 or 1.3 was changed: pause on that step's finished descent, so
-      // that the change shows in the whole path. `gdSegment` is the step's descent and
-      // `lastSegment` the last segment in which the step's result is fully shown.
-      function holdCPMOnDescent(gdSegment, lastSegment) {
-        setCPMPaused(true);
+      // A control of step 1.2 or 1.3 was changed. Playback is never paused for this: the step's
+      // descent runs again from its start with the new value. While the control is still being
+      // dragged the finished descent is shown instead, so that the change shows in the whole
+      // path, and the descent is replayed when the control is let go. If the reader had already
+      // paused, only the diagram is updated.
+      // `gdSegment` is the step's descent and `lastSegment` the last segment in which the
+      // step's result is fully shown.
+      function replayCPMDescent(gdSegment, lastSegment) {
+        if (!cpmPaused && !cpmHeld) {
+          seekCPM(cpmSegBounds[gdSegment].start, false);
+          return;
+        }
+        if (cpmHeld) cpmReplayAfterHold = gdSegment;
         const from = cpmSegBounds[gdSegment].end;
         const last = cpmSegBounds[lastSegment];
         if (cpmProgress < from) seekCPM(from, false);
         else if (cpmProgress >= last.end) seekCPM(last.start, false);
         else requestCPMRender();
+      }
+
+      // After a particle is moved, play the current step's descent again from its start
+      function replayCPMAfterParticleDrag() {
+        if (cpmPaused || !cpmFrame) return;
+        if (cpmFrame.morph >= 1 || cpmFrame.step === 2) cpmReplayAfterHold = 'zsGD';
+        else if (cpmFrame.step === 1) cpmReplayAfterHold = 'infGD';
       }
 
       // The stage is exactly one viewport tall, so the diagram is scaled down
@@ -3033,22 +3090,21 @@
         inner.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : '';
       }
 
-      // The epoch slider pauses the animation and scrubs training
+      // The epoch slider scrubs training; the animation goes on from that epoch
       function onEpochSliderInput(val) {
-        setCPMPaused(true);
         seekCPM(cpmSegPoint('train', parseInt(val, 10) / CPM_TOTAL_EPOCHS), false);
       }
 
       function updateInfGDSteps(val) {
         infGDSteps = parseInt(val, 10);
         document.getElementById('infStepsValue').textContent = `S = ${infGDSteps}`;
-        holdCPMOnDescent('infGD', 'infDone');
+        replayCPMDescent('infGD', 'infDone');
       }
 
       function updateSandboxGDSteps(val) {
         sandboxGDSteps = parseInt(val, 10);
         document.getElementById('sandboxStepsValue').textContent = `S = ${sandboxGDSteps}`;
-        holdCPMOnDescent('zsGD', 'zsDone');
+        replayCPMDescent('zsGD', 'zsDone');
       }
 
       function changeSandboxParticleCount(delta) {
@@ -3071,7 +3127,7 @@
         // The tag is a separate span so that narrow landscape screens can drop it (see the stylesheet)
         document.getElementById('sandboxCountLabel').innerHTML =
           `${nextCount} Neighbor${nextCount > 1 ? 's' : ''}<span class="cpm-count-tag"> (${tag})</span>`;
-        holdCPMOnDescent('zsGD', 'zsDone');
+        replayCPMDescent('zsGD', 'zsDone');
       }
 
       // Neighbors that can be dragged right now (none while the scene is morphing)
@@ -3085,8 +3141,8 @@
       // -------------------------------------------------------------------------
       // 7. INTERACTIVE CANVAS DRAGGING (MOUSE & TOUCH)
       // -------------------------------------------------------------------------
-      // onGrabFn (optional) is called when a neighbor is picked up
-      function setupCanvasDragging(canvasId, getNeighborsFn, redrawFn, onGrabFn) {
+      // onGrabFn / onDropFn (optional) are called when a neighbor is picked up / let go
+      function setupCanvasDragging(canvasId, getNeighborsFn, redrawFn, onGrabFn, onDropFn) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         let draggingIdx = -1;
@@ -3127,6 +3183,7 @@
         };
 
         const endDrag = () => {
+          if (draggingIdx >= 0 && onDropFn) onDropFn();
           draggingIdx = -1;
         };
 
@@ -3145,6 +3202,7 @@
           }
         }, { passive: true });
         window.addEventListener('touchend', endDrag);
+        window.addEventListener('touchcancel', endDrag);
       }
 
       // -------------------------------------------------------------------------
@@ -3276,8 +3334,18 @@
         }
 
         // Section 1 redraws while its clock runs (see watchCPMVisibility) or when a control changes.
-        // Picking up a neighbor pauses the animation, so that the landscapes follow the drag.
-        setupCanvasDragging('canvasCPMScene', getCPMDraggableNeighbors, requestCPMRender, () => setCPMPaused(true));
+        // Dragging a slider or a neighbor only holds the clock until it is let go; playback resumes.
+        setupCanvasDragging(
+          'canvasCPMScene',
+          getCPMDraggableNeighbors,
+          requestCPMRender,
+          () => holdCPM('particle'),
+          () => {
+            replayCPMAfterParticleDrag();
+            releaseCPM('particle');
+          }
+        );
+        setupCPMSliderHolds();
         window.addEventListener('resize', fitCPMDiagram);
         if (cpmShortQuery.addEventListener) {
           // The phone was rotated: rebuild the pairwise stack with the column size for the new layout
