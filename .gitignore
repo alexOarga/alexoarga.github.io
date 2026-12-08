@@ -14,3 +14,6 @@
 # Local / temporary files
 *.log
 tmp/
+
+# Local teaser work (not published with the site)
+compositional_physics_simulation/teaser/
