@@ -17,3 +17,5 @@ tmp/
 
 # Local teaser work (not published with the site)
 compositional_physics_simulation/teaser/
+compositional_physics_simulation/thread/
+compositional_physics_simulation/presentation/
